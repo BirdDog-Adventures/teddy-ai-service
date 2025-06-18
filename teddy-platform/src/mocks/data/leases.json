@@ -1,0 +1,318 @@
+{
+  "leases": [
+    {
+      "id": "lease-1",
+      "propertyId": "prop-1",
+      "landownerId": "user-1",
+      "farmerId": "farmer-1",
+      "title": "Johnson Family Farm - Corn/Soybean Lease",
+      "description": "185 tillable acres available for corn and soybean rotation. Excellent soil quality with established drainage systems.",
+      "landDesignation": {
+        "parcels": ["parcel-1", "parcel-2"],
+        "totalAcres": 185,
+        "tillableAcres": 185,
+        "irrigatedAcres": 120,
+        "coordinates": [
+          [42.5290, -92.4470],
+          [42.5290, -92.4430],
+          [42.5250, -92.4430],
+          [42.5250, -92.4470]
+        ]
+      },
+      "terms": {
+        "type": "cash",
+        "duration": {
+          "startDate": "2025-03-01",
+          "endDate": "2026-02-28",
+          "renewable": true,
+          "renewalTerms": "Automatic renewal with 90-day notice"
+        },
+        "pricing": {
+          "amount": 275,
+          "unit": "per_acre_per_year",
+          "paymentSchedule": "annual",
+          "totalAmount": 50875
+        },
+        "permittedUses": [
+          "Corn production",
+          "Soybean production",
+          "Cover crops"
+        ],
+        "restrictions": [
+          "No livestock grazing",
+          "Organic practices preferred",
+          "Maintain drainage systems"
+        ]
+      },
+      "listing": {
+        "visibility": "public",
+        "highlights": [
+          "Prime soil quality (Grade A)",
+          "Established irrigation system",
+          "Excellent drainage",
+          "Close to grain elevators"
+        ],
+        "photos": [
+          "/images/lease-1-field1.jpg",
+          "/images/lease-1-field2.jpg"
+        ],
+        "documents": [
+          {
+            "id": "lease-doc-1",
+            "name": "Soil Test Results",
+            "url": "/documents/lease-1-soil-test.pdf"
+          }
+        ]
+      },
+      "status": "active",
+      "applications": [
+        {
+          "id": "app-1",
+          "farmerId": "farmer-1",
+          "farmerName": "Tom Wilson",
+          "status": "approved",
+          "submittedAt": "2024-12-15T10:00:00Z",
+          "reviewedAt": "2024-12-20T14:30:00Z"
+        }
+      ],
+      "payments": [
+        {
+          "id": "payment-1",
+          "amount": 50875,
+          "dueDate": "2025-03-01",
+          "status": "paid",
+          "paidAt": "2025-02-28T16:45:00Z",
+          "method": "bank_transfer"
+        }
+      ],
+      "createdAt": "2024-12-10T09:00:00Z",
+      "updatedAt": "2025-02-28T16:45:00Z",
+      "publishedAt": "2024-12-10T09:30:00Z",
+      "executedAt": "2024-12-22T11:15:00Z"
+    },
+    {
+      "id": "lease-2",
+      "propertyId": "prop-2",
+      "landownerId": "user-1",
+      "farmerId": null,
+      "title": "Riverside Pasture - Cattle Grazing",
+      "description": "70 acres of premium pasture land with creek access. Perfect for cattle grazing operations.",
+      "landDesignation": {
+        "parcels": ["parcel-3"],
+        "totalAcres": 70,
+        "tillableAcres": 0,
+        "irrigatedAcres": 0,
+        "coordinates": [
+          [42.4940, -92.3440],
+          [42.4940, -92.3410],
+          [42.4920, -92.3410],
+          [42.4920, -92.3440]
+        ]
+      },
+      "terms": {
+        "type": "cash",
+        "duration": {
+          "startDate": "2025-04-01",
+          "endDate": "2026-03-31",
+          "renewable": true,
+          "renewalTerms": "Mutual agreement required"
+        },
+        "pricing": {
+          "amount": 85,
+          "unit": "per_acre_per_year",
+          "paymentSchedule": "quarterly",
+          "totalAmount": 5950
+        },
+        "permittedUses": [
+          "Cattle grazing",
+          "Hay production",
+          "Pasture improvement"
+        ],
+        "restrictions": [
+          "Maximum 50 head of cattle",
+          "Maintain fencing",
+          "No overgrazing"
+        ]
+      },
+      "listing": {
+        "visibility": "public",
+        "highlights": [
+          "Creek water access",
+          "Established fencing",
+          "Livestock shelter included",
+          "Loading facilities available"
+        ],
+        "photos": [
+          "/images/lease-2-pasture1.jpg",
+          "/images/lease-2-creek.jpg"
+        ],
+        "documents": []
+      },
+      "status": "published",
+      "applications": [
+        {
+          "id": "app-2",
+          "farmerId": "farmer-2",
+          "farmerName": "Lisa Martinez",
+          "status": "under_review",
+          "submittedAt": "2025-06-15T14:20:00Z",
+          "reviewedAt": null
+        },
+        {
+          "id": "app-3",
+          "farmerId": "farmer-3",
+          "farmerName": "Robert Chen",
+          "status": "new",
+          "submittedAt": "2025-06-17T09:45:00Z",
+          "reviewedAt": null
+        }
+      ],
+      "payments": [],
+      "createdAt": "2025-06-10T11:30:00Z",
+      "updatedAt": "2025-06-17T09:45:00Z",
+      "publishedAt": "2025-06-12T08:00:00Z",
+      "executedAt": null
+    },
+    {
+      "id": "lease-3",
+      "propertyId": "prop-3",
+      "landownerId": "user-2",
+      "farmerId": "farmer-4",
+      "title": "Heritage Acres - Mixed Use Lease",
+      "description": "95 tillable acres plus 45 acres of pasture. Flexible lease for diversified farming operations.",
+      "landDesignation": {
+        "parcels": ["parcel-4", "parcel-5"],
+        "totalAcres": 140,
+        "tillableAcres": 95,
+        "irrigatedAcres": 95,
+        "coordinates": [
+          [42.0320, -93.6350],
+          [42.0320, -93.6300],
+          [42.0280, -93.6300],
+          [42.0280, -93.6350]
+        ]
+      },
+      "terms": {
+        "type": "flexible",
+        "duration": {
+          "startDate": "2025-01-01",
+          "endDate": "2027-12-31",
+          "renewable": true,
+          "renewalTerms": "3-year terms with annual review"
+        },
+        "pricing": {
+          "baseAmount": 200,
+          "unit": "per_acre_per_year",
+          "bonusFormula": "5% of gross revenue above $800/acre",
+          "totalAmount": 28000
+        },
+        "permittedUses": [
+          "Row crop production",
+          "Livestock grazing",
+          "Hay production",
+          "Specialty crops"
+        ],
+        "restrictions": [
+          "Sustainable farming practices required",
+          "Soil conservation measures",
+          "Annual reporting required"
+        ]
+      },
+      "listing": {
+        "visibility": "private",
+        "highlights": [
+          "Modern facilities included",
+          "Irrigation system",
+          "Flexible use terms",
+          "Long-term partnership opportunity"
+        ],
+        "photos": [
+          "/images/lease-3-field.jpg",
+          "/images/lease-3-barn.jpg"
+        ],
+        "documents": [
+          {
+            "id": "lease-doc-2",
+            "name": "Farm Management Plan",
+            "url": "/documents/lease-3-management-plan.pdf"
+          }
+        ]
+      },
+      "status": "active",
+      "applications": [
+        {
+          "id": "app-4",
+          "farmerId": "farmer-4",
+          "farmerName": "David Anderson",
+          "status": "approved",
+          "submittedAt": "2024-11-01T10:00:00Z",
+          "reviewedAt": "2024-11-15T16:30:00Z"
+        }
+      ],
+      "payments": [
+        {
+          "id": "payment-2",
+          "amount": 14000,
+          "dueDate": "2025-01-01",
+          "status": "paid",
+          "paidAt": "2024-12-30T14:20:00Z",
+          "method": "check"
+        },
+        {
+          "id": "payment-3",
+          "amount": 14000,
+          "dueDate": "2025-07-01",
+          "status": "pending",
+          "paidAt": null,
+          "method": null
+        }
+      ],
+      "createdAt": "2024-10-15T13:45:00Z",
+      "updatedAt": "2024-12-30T14:20:00Z",
+      "publishedAt": "2024-10-20T10:00:00Z",
+      "executedAt": "2024-11-20T09:30:00Z"
+    }
+  ],
+  "farmers": [
+    {
+      "id": "farmer-1",
+      "name": "Tom Wilson",
+      "email": "tom.wilson@farmmail.com",
+      "phone": "+1 (555) 234-5678",
+      "experience": "15 years",
+      "specialties": ["Corn", "Soybeans", "Precision agriculture"],
+      "rating": 4.8,
+      "reviewCount": 12
+    },
+    {
+      "id": "farmer-2",
+      "name": "Lisa Martinez",
+      "email": "lisa.martinez@ranchmail.com",
+      "phone": "+1 (555) 345-6789",
+      "experience": "8 years",
+      "specialties": ["Cattle grazing", "Pasture management", "Organic practices"],
+      "rating": 4.6,
+      "reviewCount": 7
+    },
+    {
+      "id": "farmer-3",
+      "name": "Robert Chen",
+      "email": "robert.chen@agmail.com",
+      "phone": "+1 (555) 456-7890",
+      "experience": "12 years",
+      "specialties": ["Livestock", "Hay production", "Sustainable farming"],
+      "rating": 4.9,
+      "reviewCount": 15
+    },
+    {
+      "id": "farmer-4",
+      "name": "David Anderson",
+      "email": "david.anderson@farmops.com",
+      "phone": "+1 (555) 567-8901",
+      "experience": "20 years",
+      "specialties": ["Diversified farming", "Crop rotation", "Farm management"],
+      "rating": 4.7,
+      "reviewCount": 23
+    }
+  ]
+}

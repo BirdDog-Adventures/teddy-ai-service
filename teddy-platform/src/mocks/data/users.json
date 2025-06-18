@@ -1,0 +1,67 @@
+{
+  "users": [
+    {
+      "id": "user-1",
+      "email": "sarah.landowner@example.com",
+      "name": "Sarah Johnson",
+      "role": "owner",
+      "phone": "+1 (555) 123-4567",
+      "address": {
+        "street": "123 Farm Road",
+        "city": "Cedar Falls",
+        "state": "IA",
+        "zipCode": "50613"
+      },
+      "avatar": null,
+      "preferences": {
+        "emailNotifications": true,
+        "smsNotifications": false,
+        "theme": "light"
+      },
+      "createdAt": "2024-01-15T10:30:00Z",
+      "lastLoginAt": "2025-06-18T16:45:00Z"
+    },
+    {
+      "id": "user-2",
+      "email": "mike.manager@example.com",
+      "name": "Mike Thompson",
+      "role": "manager",
+      "phone": "+1 (555) 987-6543",
+      "address": {
+        "street": "456 Oak Street",
+        "city": "Des Moines",
+        "state": "IA",
+        "zipCode": "50309"
+      },
+      "avatar": null,
+      "preferences": {
+        "emailNotifications": true,
+        "smsNotifications": true,
+        "theme": "light"
+      },
+      "createdAt": "2024-03-20T14:15:00Z",
+      "lastLoginAt": "2025-06-18T09:20:00Z"
+    },
+    {
+      "id": "user-3",
+      "email": "jennifer.accountant@example.com",
+      "name": "Jennifer Davis",
+      "role": "viewer",
+      "phone": "+1 (555) 456-7890",
+      "address": {
+        "street": "789 Main Street",
+        "city": "Ames",
+        "state": "IA",
+        "zipCode": "50010"
+      },
+      "avatar": null,
+      "preferences": {
+        "emailNotifications": true,
+        "smsNotifications": false,
+        "theme": "light"
+      },
+      "createdAt": "2024-05-10T11:00:00Z",
+      "lastLoginAt": "2025-06-17T15:30:00Z"
+    }
+  ]
+}
