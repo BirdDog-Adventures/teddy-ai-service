@@ -41,9 +41,9 @@ export default function Home() {
           </Button>
         </Stack>
 
-        <Alert severity="info" sx={{ mb: 4 }}>
-          🎉 Theme integration successful! BirdDog brand colors and typography
-          are now active.
+        <Alert severity="success" sx={{ mb: 4 }}>
+          🎉 Complete integration successful! BirdDog brand colors, Obviously
+          fonts, and typography are now active.
         </Alert>
       </Box>
 
@@ -109,13 +109,13 @@ export default function Home() {
           Typography Showcase
         </Typography>
         <Typography variant="h1" sx={{ mb: 1 }}>
-          H1 - System Font (Obviously when added)
+          H1 - Obviously Bold
         </Typography>
         <Typography variant="h2" sx={{ mb: 1 }}>
-          H2 - System Font (Obviously when added)
+          H2 - Obviously Semibold
         </Typography>
         <Typography variant="h3" sx={{ mb: 1 }}>
-          H3 - System Font (Obviously when added)
+          H3 - Obviously Semibold
         </Typography>
         <Typography variant="body1" sx={{ mb: 1 }}>
           Body1 - Inter Regular

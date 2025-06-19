@@ -17,8 +17,8 @@ export const birdDogTokens = {
   },
   fonts: {
     brand:
-      'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    body: 'Inter, system-ui, sans-serif',
+      'var(--font-obviously), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    body: 'var(--font-inter), Inter, system-ui, sans-serif',
   },
   spacing: {
     xs: '4px',
