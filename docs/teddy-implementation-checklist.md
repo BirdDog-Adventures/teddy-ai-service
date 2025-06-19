@@ -69,35 +69,60 @@
 
 ---
 
-## Phase 2: Core Components (IN PROGRESS)
+## Phase 2: Property Discovery First-Touch Experience (PRIORITY)
 
-### 🧭 Navigation Components (Next Sprint)
-- [ ] Build AppNavigation component with BirdDog branding
-- [ ] Implement responsive mobile drawer
-- [ ] Add user avatar menu with role-based options
-- [ ] Create breadcrumb component for deep navigation
+### 🗺️ Map Interface & Search (Sprint 1 - CRITICAL)
+- [ ] Implement MapBox integration with satellite imagery
+- [ ] Build full-screen hero map for Texas pilot counties
+- [ ] Create hybrid search component (MapBox + Google Places fallback)
+- [ ] Add property boundary visualization from Snowflake/Regrid data
+- [ ] Implement smooth zoom animations and property selection
+- [ ] Add current location detection and GPS-based search
+- [ ] Test rural address handling (RR, FM roads, coordinates, parcel ID)
+
+### 🏡 Property Profile & Intelligence (Sprint 1 - CRITICAL)
+- [ ] Build property profile pages with progressive disclosure
+- [ ] Implement anonymous vs registered vs verified owner data tiers
+- [ ] Create USDA data integration for soil quality and crop history
+- [ ] Add property metrics display (acreage, soil quality, valuation)
+- [ ] Build agricultural intelligence visualizations
+- [ ] Implement property image gallery with satellite imagery
+- [ ] Add property comparison functionality
+
+### 👤 User Registration & Claiming (Sprint 2 - HIGH)
+- [ ] Create registration value proposition modal
+- [ ] Build progressive profiling workflow
+- [ ] Implement property claiming wizard with document verification
+- [ ] Add multi-step identity and ownership verification
+- [ ] Create document upload with camera support for mobile
+- [ ] Build verification status tracking and notifications
+- [ ] Test claiming workflow end-to-end
+
+### 📱 Mobile-First Optimization (Sprint 2 - HIGH)
+- [ ] Implement offline property caching with IndexedDB
+- [ ] Add bottom navigation for mobile property discovery
+- [ ] Create touch-friendly map controls and property cards
+- [ ] Build swipeable property galleries and comparison views
+- [ ] Add voice search capability for rural users
+- [ ] Implement progressive web app features
+- [ ] Test on real mobile devices with poor connectivity
+
+### 🔄 Data Integration & Performance (Sprint 3 - MEDIUM)
+- [ ] Connect to Snowflake for Regrid property data
+- [ ] Implement USDA API integration for agricultural data
+- [ ] Add property data enrichment pipeline
+- [ ] Create caching strategy for map tiles and property data
+- [ ] Implement search result ranking and relevance
+- [ ] Add property recommendation engine
+- [ ] Optimize for <2s map load, <500ms search response times
+
+### 🧭 Navigation & Layout (Sprint 4 - MEDIUM)
+- [ ] Build AppNavigation component with property discovery focus
+- [ ] Implement responsive mobile drawer with map access
+- [ ] Add user avatar menu with property management options
+- [ ] Create breadcrumb component for property navigation
+- [ ] Build PageLayout wrapper for property pages
 - [ ] Test keyboard navigation and screen reader support
-
-### 📐 Layout Components (Next Sprint)
-- [ ] Create PageLayout wrapper with consistent spacing
-- [ ] Implement responsive grid system using CSS Grid
-- [ ] Build Container components with max-width constraints
-- [ ] Add sticky sidebar support for dashboard
-- [ ] Test on all breakpoints (mobile, tablet, desktop)
-
-### 📝 Form Components (Sprint 2)
-- [ ] Build AccessibleTextField with BirdDog styling
-- [ ] Create FileUpload component with drag-and-drop
-- [ ] Implement PropertyForm wizard (multi-step)
-- [ ] Add form validation patterns and error handling
-- [ ] Test with screen readers and keyboard navigation
-
-### 📊 Data Display (Sprint 2)
-- [ ] Create PropertyCard component with mock data
-- [ ] Build DashboardMetrics with revenue display
-- [ ] Implement data tables with sorting/filtering
-- [ ] Add loading skeletons for better UX
-- [ ] Create empty states with helpful messaging
 
 ---
 
@@ -126,28 +151,53 @@
 
 ---
 
-## Phase 4: Domain-Specific Features
+## Phase 3: Advanced Property Features
 
-### ✅ Property Management
-- [ ] Property creation wizard
-- [ ] Property listing page
-- [ ] Property detail view
-- [ ] Property editing interface
-- [ ] Property search and filters
+### 🏡 Enhanced Property Management
+- [ ] Property editing interface for verified owners
+- [ ] Property portfolio dashboard
+- [ ] Property performance analytics
+- [ ] Property sharing and collaboration features
+- [ ] Property export and reporting tools
 
-### ✅ Lease Management
-- [ ] Lease creation workflow
-- [ ] Lease application review
-- [ ] Lease agreement generation
-- [ ] Lease status tracking
-- [ ] Lease renewal process
+### 📊 Agricultural Intelligence
+- [ ] Advanced soil analysis visualizations
+- [ ] Crop yield prediction models
+- [ ] Weather integration and alerts
+- [ ] Market price integration for revenue calculations
+- [ ] Sustainability scoring and carbon credit potential
+- [ ] Conservation program eligibility checking
 
-### ✅ Dashboard & Analytics
-- [ ] Revenue metrics display
-- [ ] Property performance charts
-- [ ] Lease status overview
-- [ ] Activity timeline
-- [ ] Export functionality
+### 🔍 Discovery Enhancement
+- [ ] Advanced property filtering and search
+- [ ] Saved searches and property alerts
+- [ ] Property recommendation engine
+- [ ] Market analysis and comparable properties
+- [ ] Property valuation tools
+- [ ] Investment analysis features
+
+## Phase 4: Lease Management Integration
+
+### 📋 Lease Management
+- [ ] Lease creation workflow from claimed properties
+- [ ] Lease application review and farmer matching
+- [ ] Lease agreement generation and e-signature
+- [ ] Lease status tracking and compliance monitoring
+- [ ] Lease renewal and optimization recommendations
+
+### 💰 Revenue Optimization
+- [ ] Revenue metrics display and forecasting
+- [ ] Lease performance analytics
+- [ ] Market rate analysis and pricing recommendations
+- [ ] Section 180 tax optimization integration
+- [ ] Payment tracking and automated reminders
+
+### 📈 Dashboard & Analytics
+- [ ] Comprehensive property and lease dashboard
+- [ ] Performance charts and trend analysis
+- [ ] Activity timeline and notifications
+- [ ] Export functionality and reporting
+- [ ] Mobile dashboard optimization
 
 ---
 
@@ -162,10 +212,18 @@ npm install @mui/material@next @emotion/react @emotion/styled
 npm install @mui/icons-material@next
 npm install @mui/x-data-grid@next @mui/x-date-pickers@next
 
-# Install additional dependencies
+# Install Property Discovery specific dependencies
+npm install mapbox-gl @types/mapbox-gl
+npm install react-map-gl
+npm install @googlemaps/js-api-loader
 npm install react-dropzone
 npm install @fontsource/inter
 npm install next-themes
+
+# Data and offline capabilities
+npm install @tanstack/react-query
+npm install idb
+npm install workbox-webpack-plugin
 
 # Development dependencies
 npm install -D @types/react @types/node
@@ -182,11 +240,18 @@ npm install -D husky lint-staged
 src/
 ├── app/
 │   ├── layout.tsx
-│   ├── page.tsx
+│   ├── page.tsx (Property Discovery Landing)
 │   ├── fonts.ts
 │   ├── globals.css
-│   ├── dashboard/
+│   ├── map/
+│   │   └── page.tsx (Full Map Interface)
 │   ├── properties/
+│   │   ├── page.tsx (Property Search Results)
+│   │   ├── [id]/
+│   │   │   └── page.tsx (Property Profile)
+│   │   └── claim/
+│   │       └── [id]/page.tsx (Claiming Workflow)
+│   ├── dashboard/
 │   ├── leases/
 │   └── section-180/
 ├── components/
@@ -195,22 +260,49 @@ src/
 │   │   ├── Card.tsx
 │   │   ├── TextField.tsx
 │   │   └── index.ts
+│   ├── map/
+│   │   ├── MapInterface.tsx
+│   │   ├── PropertyBoundaries.tsx
+│   │   ├── MapControls.tsx
+│   │   ├── LayerControls.tsx
+│   │   └── index.ts
+│   ├── property/
+│   │   ├── PropertyCard.tsx
+│   │   ├── PropertyProfile.tsx
+│   │   ├── PropertySearch.tsx
+│   │   ├── PropertyComparison.tsx
+│   │   ├── ClaimingWizard.tsx
+│   │   └── index.ts
 │   ├── forms/
 │   │   ├── PropertyForm.tsx
 │   │   ├── FileUpload.tsx
+│   │   ├── RegistrationForm.tsx
+│   │   ├── VerificationForm.tsx
 │   │   └── index.ts
 │   ├── layout/
 │   │   ├── AppNavigation.tsx
+│   │   ├── MobileNavigation.tsx
 │   │   ├── PageLayout.tsx
 │   │   └── index.ts
 │   ├── data-display/
-│   │   ├── PropertyCard.tsx
+│   │   ├── PropertyMetrics.tsx
+│   │   ├── SoilAnalysis.tsx
+│   │   ├── CropHistory.tsx
 │   │   ├── DashboardMetrics.tsx
 │   │   └── index.ts
 │   └── providers/
 │       ├── NotificationProvider.tsx
 │       ├── ThemeProvider.tsx
+│       ├── MapProvider.tsx
+│       ├── PropertyProvider.tsx
 │       └── index.ts
+├── services/
+│   ├── mapbox.ts
+│   ├── google-maps.ts
+│   ├── snowflake.ts
+│   ├── usda-api.ts
+│   ├── property-search.ts
+│   └── index.ts
 ├── theme/
 │   ├── index.ts
 │   ├── tokens.ts
@@ -220,14 +312,22 @@ src/
 ├── hooks/
 │   ├── useNotification.ts
 │   ├── usePropertyForm.ts
+│   ├── usePropertySearch.ts
+│   ├── useMapbox.ts
+│   ├── useOfflineStorage.ts
 │   └── index.ts
 ├── utils/
 │   ├── responsive.ts
 │   ├── accessibility.ts
+│   ├── geocoding.ts
+│   ├── property-data.ts
+│   ├── offline-storage.ts
 │   └── index.ts
 └── types/
     ├── property.ts
     ├── lease.ts
+    ├── map.ts
+    ├── user.ts
     └── index.ts
 ```
 
@@ -515,33 +615,45 @@ All foundation work is complete! Ready to build:
 3. **Form Components** - TextField, FileUpload, validation patterns
 4. **Data Display** - PropertyCard, DashboardMetrics, tables
 
-### 📅 NEXT SPRINT PRIORITIES (Phase 2)
-1. **Navigation System** (1 week)
-   - AppNavigation with BirdDog branding
-   - Responsive mobile drawer
-   - User avatar menu with role-based options
+### 📅 NEXT SPRINT PRIORITIES (Phase 2 - Property Discovery Focus)
+1. **Map Interface & Search** (2 weeks - CRITICAL)
+   - MapBox integration with Texas pilot counties
+   - Hybrid search (MapBox + Google Places)
+   - Property boundary visualization
+   - Rural address handling
 
-2. **Layout System** (1 week)
-   - PageLayout wrapper
-   - Responsive Container components
-   - Grid system implementation
+2. **Property Profile & Intelligence** (2 weeks - CRITICAL)
+   - Progressive disclosure property pages
+   - USDA data integration
+   - Agricultural intelligence displays
+   - Property comparison tools
 
-### 🚀 READY FOR DEVELOPMENT
-The foundation is solid and ready for feature development:
+3. **User Registration & Claiming** (1 week - HIGH)
+   - Registration value proposition modal
+   - Property claiming wizard
+   - Document verification workflow
+
+### 🚀 READY FOR PROPERTY DISCOVERY DEVELOPMENT
+The foundation is solid and ready for property discovery features:
 - ✅ Complete theme system with BirdDog branding
 - ✅ MaterialUI 7+ integration working
 - ✅ TypeScript configuration
 - ✅ Mock data for realistic development
 - ✅ Comprehensive documentation
+- 🎯 Property Discovery PRD and requirements defined
+- 🎯 Texas pilot counties data strategy established
 
-### 📈 PROGRESS METRICS
+### 📈 PROGRESS METRICS (Updated for Property Discovery Focus)
 - **Foundation**: 100% complete ✅
 - **Documentation**: 100% complete ✅
 - **Theme System**: 100% complete ✅
 - **Development Setup**: 100% complete ✅
 - **Development Tools**: 100% complete ✅
 - **Component Library Foundation**: 100% complete ✅
-- **Core Components**: 0% complete (next priority)
+- **Property Discovery Components**: 0% complete (PRIORITY)
+- **Map Interface**: 0% complete (CRITICAL PATH)
+- **Property Intelligence**: 0% complete (CRITICAL PATH)
+- **User Registration/Claiming**: 0% complete (HIGH PRIORITY)
 
 ---
 
