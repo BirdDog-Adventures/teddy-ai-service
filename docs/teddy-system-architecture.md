@@ -10,19 +10,21 @@
 ## Table of Contents
 1. [Executive Summary](#executive-summary)
 2. [Architecture Principles](#architecture-principles)
-3. [System Overview](#system-overview)
-4. [AWS Infrastructure Architecture](#aws-infrastructure-architecture)
-5. [Service Architecture](#service-architecture)
-6. [Data Architecture](#data-architecture)
-7. [Security Architecture](#security-architecture)
-8. [Integration Architecture](#integration-architecture)
-9. [Deployment Architecture](#deployment-architecture)
-10. [Monitoring & Observability](#monitoring-observability)
-11. [Performance & Scalability](#performance-scalability)
-12. [Disaster Recovery](#disaster-recovery)
-13. [Development & Testing](#development-testing)
-14. [Migration Strategy](#migration-strategy)
-15. [Cost Optimization](#cost-optimization)
+3. [Repository Architecture](#repository-architecture)
+4. [System Overview](#system-overview)
+5. [AWS Infrastructure Architecture](#aws-infrastructure-architecture)
+6. [Service Architecture](#service-architecture)
+7. [Data Architecture](#data-architecture)
+8. [Security Architecture](#security-architecture)
+9. [Integration Architecture](#integration-architecture)
+10. [Deployment Architecture](#deployment-architecture)
+11. [Monitoring & Observability](#monitoring-observability)
+12. [Performance & Scalability](#performance-scalability)
+13. [Disaster Recovery](#disaster-recovery)
+14. [Development & Testing](#development-testing)
+15. [Migration Strategy](#migration-strategy)
+16. [Implementation Roadmap](#implementation-roadmap)
+17. [Cost Optimization](#cost-optimization)
 
 ## 1. Executive Summary
 
@@ -35,6 +37,9 @@ The Teddy Platform architecture is designed as a cloud-native, microservices-bas
 - **Service Communication**: REST APIs with AWS App Mesh
 - **Data Strategy**: Service-specific databases with event-driven analytics
 - **Security**: Zero-trust with AWS IAM and Auth0 integration
+- **Repository Strategy**: Monorepo with Nx workspace for unified development
+- **Shared Packages**: Common libraries for types, Redis, auth, and events
+- **Development Approach**: Phased service development starting Q1 2025
 
 ### Architecture Goals
 1. **Developer Velocity**: Managed services and serverless where appropriate
@@ -75,7 +80,285 @@ The Teddy Platform architecture is designed as a cloud-native, microservices-bas
 - Configuration as code
 - Continuous deployment
 
-## 3. System Overview
+## 3. Repository Architecture
+
+### 3.1 Monorepo Strategy
+
+The Teddy Platform adopts a monorepo approach using Nx workspace to manage all applications and shared libraries in a single repository. This strategy enables unified development, consistent tooling, and efficient code sharing across the entire platform.
+
+#### 3.1.1 Monorepo Benefits
+
+**Developer Velocity**
+- Single repository to clone and understand
+- Unified CI/CD pipeline with affected project detection
+- Consistent development environment and tooling
+- Simplified dependency management across services
+
+**Code Sharing & Consistency**
+- Shared TypeScript interfaces and types
+- Common authentication and caching patterns
+- Unified testing and linting configurations
+- Consistent component and service templates
+
+**Coordinated Development**
+- Cross-service changes in single pull request
+- Atomic deployments across multiple services
+- Easier refactoring and API evolution
+- Simplified event schema management
+
+#### 3.1.2 Repository Structure
+
+```
+teddy-platform/
+├── apps/                           # Applications
+│   ├── web/                        # Next.js frontend (existing)
+│   ├── account-service/            # User management service
+│   ├── property-service/           # Property CRUD service
+│   ├── lease-service/              # Lease management service
+│   ├── section180-service/         # Tax program service
+│   ├── auth0-adapter/              # Authentication gateway
+│   ├── document-service/           # File management service
+│   ├── notification-service/       # Communication service
+│   ├── search-service/             # Search functionality
+│   ├── analytics-service/          # Event processing
+│   ├── workflow-service/           # Process orchestration
+│   └── bff-service/               # Backend for Frontend
+│
+├── packages/                       # Shared libraries
+│   ├── shared-types/              # Common TypeScript interfaces
+│   ├── shared-redis/              # Redis client package
+│   ├── shared-auth/               # Authentication utilities
+│   ├── shared-events/             # Event schemas and Kafka
+│   ├── shared-database/           # Database utilities
+│   └── shared-testing/            # Test utilities
+│
+├── infrastructure/                 # Infrastructure as Code
+│   ├── terraform/                 # AWS infrastructure
+│   ├── kubernetes/                # K8s manifests
+│   └── docker/                    # Shared Docker configs
+│
+├── tools/                         # Build and deployment tools
+├── docs/                          # Documentation
+├── nx.json                        # Nx workspace configuration
+├── package.json                   # Root dependencies
+└── tsconfig.base.json            # Shared TypeScript config
+```
+
+### 3.2 Shared Packages Architecture
+
+#### 3.2.1 shared-types Package
+
+Provides single source of truth for all TypeScript interfaces across the platform.
+
+```typescript
+// Entity definitions
+export interface User {
+  id: string;
+  email: string;
+  profile: UserProfile;
+  roles: UserRole[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Event schemas
+export interface UserCreatedEvent extends BaseEvent {
+  eventType: 'user.created';
+  data: {
+    user: User;
+    source: string;
+  };
+}
+
+// API contracts
+export interface CreateUserRequest {
+  email: string;
+  profile: Omit<UserProfile, 'avatar'>;
+}
+```
+
+#### 3.2.2 shared-redis Package
+
+Consistent Redis patterns and connection management across all services.
+
+```typescript
+export class SharedRedisClient {
+  private cluster: Redis.Cluster;
+  
+  // Auth token caching
+  async cacheAuthToken(token: string, claims: any, ttl = 300): Promise<void> {
+    const key = `auth:token:${this.hashToken(token)}`;
+    await this.cluster.setex(key, ttl, JSON.stringify(claims));
+  }
+
+  // Service-specific caching with namespacing
+  async cacheServiceData<T>(
+    service: string, 
+    key: string, 
+    data: T, 
+    ttl = 3600
+  ): Promise<void> {
+    const namespacedKey = `${service}:${key}`;
+    await this.cluster.setex(namespacedKey, ttl, JSON.stringify(data));
+  }
+}
+```
+
+#### 3.2.3 shared-events Package
+
+Event-driven architecture with Kafka integration and decorators.
+
+```typescript
+// Event producer
+export class EventProducer {
+  async publishEvent<T extends BaseEvent>(
+    topic: string, 
+    event: T
+  ): Promise<void> {
+    await this.producer.send({
+      topic,
+      messages: [{
+        key: event.aggregateId,
+        value: JSON.stringify(event),
+        headers: {
+          eventType: event.eventType,
+          correlationId: event.correlationId
+        }
+      }]
+    });
+  }
+}
+
+// Event handler decorator
+export function EventHandler(eventType: string) {
+  return function (target: any, propertyKey: string) {
+    EventRegistry.register(eventType, target.constructor, propertyKey);
+  };
+}
+```
+
+### 3.3 Service Template Structure
+
+Each service follows a consistent domain-driven design structure:
+
+```typescript
+// Standard service structure
+apps/[service-name]/
+├── src/
+│   ├── api/                       # HTTP layer
+│   │   ├── controllers/           # Request handlers
+│   │   ├── middlewares/           # Auth, validation
+│   │   └── routes/                # Route definitions
+│   ├── domain/                    # Business logic
+│   │   ├── entities/              # Domain models
+│   │   ├── repositories/          # Data access interfaces
+│   │   └── services/              # Business services
+│   ├── infrastructure/            # External concerns
+│   │   ├── database/              # PostgreSQL setup
+│   │   ├── messaging/             # Kafka integration
+│   │   └── external/              # Third-party APIs
+│   └── index.ts                   # Service entry point
+├── project.json                   # Nx project configuration
+├── Dockerfile                     # Container configuration
+└── k8s/                          # Kubernetes manifests
+```
+
+### 3.4 Development Workflow
+
+#### 3.4.1 Nx Commands
+
+```bash
+# Build affected projects only
+nx affected:build
+
+# Test affected projects only
+nx affected:test
+
+# Generate new service
+nx g @nx/node:app new-service
+
+# Generate shared library
+nx g @nx/js:lib shared-utils
+
+# Run specific service
+nx serve account-service
+
+# Build all projects
+nx run-many --target=build --all
+```
+
+#### 3.4.2 CI/CD Integration
+
+The monorepo enables intelligent CI/CD with affected project detection:
+
+```yaml
+# Only build and deploy changed services
+- name: Get affected projects
+  run: echo "affected=$(npx nx print-affected --type=app --select=projects)" >> $GITHUB_OUTPUT
+
+- name: Build affected services
+  run: npx nx affected --target=build --parallel=3
+
+- name: Deploy affected services
+  run: |
+    for app in ${{ steps.affected.outputs.affected }}; do
+      kubectl apply -f apps/$app/k8s/
+    done
+```
+
+### 3.5 Database Strategy
+
+#### 3.5.1 Service-Specific Databases
+
+Each service owns its database while sharing infrastructure:
+
+```yaml
+# Shared PostgreSQL cluster with service-specific databases
+databases:
+  - name: account_service
+    owner: account_svc_user
+    schemas: [public, audit]
+    
+  - name: property_service
+    owner: property_svc_user
+    schemas: [public, gis, audit]
+    extensions: [postgis]
+    
+  - name: lease_service
+    owner: lease_svc_user
+    schemas: [public, documents, audit]
+```
+
+#### 3.5.2 Cross-Service Data Access
+
+Services communicate via events, not direct database access:
+
+```typescript
+// Property service publishes events
+class PropertyService {
+  async createProperty(data: CreatePropertyDto): Promise<Property> {
+    const property = await this.repository.create(data);
+    
+    // Publish event for other services
+    await this.eventBus.publish('property.events', {
+      eventType: 'property.created',
+      data: property
+    });
+    
+    return property;
+  }
+}
+
+// Search service consumes events
+class SearchService {
+  @EventHandler('property.created')
+  async handlePropertyCreated(event: PropertyCreatedEvent): Promise<void> {
+    await this.indexProperty(event.data);
+  }
+}
+```
+
+## 4. System Overview
 
 ### 3.1 High-Level Architecture
 
@@ -1538,7 +1821,335 @@ class LegacyDataMigrator:
 3. **Database Sync**: Bidirectional sync during transition
 4. **Quick Rollback**: DNS switch for immediate reversion
 
-## 15. Cost Optimization
+## 15. Implementation Roadmap
+
+### 15.1 Development Timeline Overview
+
+The Teddy Platform backend development follows a phased approach, starting immediately after frontend Phase 2 completion to enable parallel development and early integration testing.
+
+```mermaid
+gantt
+    title Teddy Platform Backend Development Timeline
+    dateFormat  YYYY-MM-DD
+    section Phase 1: Foundation
+    Monorepo Setup             :2025-01-15, 7d
+    Shared Packages            :2025-01-22, 7d
+    Account Service            :2025-01-29, 14d
+    Auth0 Adapter Service      :2025-01-29, 14d
+    section Phase 2: Core Services
+    Property Service           :2025-02-12, 14d
+    Document Service           :2025-02-12, 14d
+    Lease Service              :2025-02-26, 14d
+    Section 180 Service        :2025-03-12, 14d
+    section Phase 3: Advanced Services
+    Search Service             :2025-03-26, 14d
+    Analytics Service          :2025-04-09, 14d
+    Workflow Service           :2025-04-09, 14d
+    BFF Service                :2025-04-23, 14d
+```
+
+### 15.2 Phase 1: Foundation Services (Weeks 1-4)
+
+#### Week 1: Monorepo Setup
+**Objectives**: Establish development infrastructure and shared architecture
+
+**Deliverables**:
+- Nx workspace configuration with monorepo structure
+- Migration of existing Next.js frontend to `apps/web/`
+- CI/CD pipeline setup with affected project detection
+- Docker Compose local development environment
+- Infrastructure as Code foundation (Terraform modules)
+
+**Key Activities**:
+```bash
+# Initialize Nx workspace
+npx create-nx-workspace@latest teddy-platform --preset=ts
+
+# Migrate existing frontend
+nx g @nx/next:app web --directory=apps/web
+
+# Setup shared infrastructure
+mkdir -p packages/{shared-types,shared-redis,shared-auth,shared-events}
+mkdir -p infrastructure/{terraform,kubernetes,docker}
+```
+
+#### Week 2: Shared Packages Development
+**Objectives**: Create foundational shared libraries
+
+**Deliverables**:
+- `shared-types`: Complete TypeScript interfaces for all entities
+- `shared-redis`: Redis client with caching patterns and connection pooling
+- `shared-auth`: Auth0 integration utilities and middleware
+- `shared-events`: Kafka event schemas and producer/consumer patterns
+
+**Key Components**:
+```typescript
+// shared-types package structure
+packages/shared-types/src/
+├── entities/          # User, Property, Lease interfaces
+├── events/           # Event schemas for Kafka
+├── api/              # Request/response types
+└── common/           # Shared enums and utilities
+
+// shared-redis package structure
+packages/shared-redis/src/
+├── client.ts         # Redis cluster connection
+├── cache.ts          # Caching patterns
+├── session.ts        # Session management
+└── auth.ts           # Token caching
+```
+
+#### Week 3-4: Core Authentication Services
+**Objectives**: Implement user management and authentication gateway
+
+**Account Service Deliverables**:
+- User registration and profile management
+- Role-based access control (Owner, Manager, Viewer)
+- Team member invitation workflow
+- PostgreSQL database schema and migrations
+- Event publishing for user lifecycle
+
+**Auth0 Adapter Service Deliverables**:
+- JWT token validation and caching
+- BirdDog-specific permission checking
+- Request routing and user context enrichment
+- Integration with shared Redis package
+- Audit logging for authentication events
+
+**Database Schema**:
+```sql
+-- Account Service Database
+CREATE DATABASE account_service;
+
+-- Core tables
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    profile JSONB NOT NULL,
+    roles TEXT[] NOT NULL DEFAULT '{}',
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE team_memberships (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id),
+    account_id UUID NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    invited_by UUID REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### 15.3 Phase 2: Core Business Services (Weeks 5-8)
+
+#### Week 5-6: Property & Document Services
+**Objectives**: Enable property management and file storage
+
+**Property Service Deliverables**:
+- Property CRUD operations with validation
+- Parcel management with GIS coordinates
+- Property search and filtering capabilities
+- Integration with Document Service for file associations
+- Event publishing for property lifecycle
+
+**Document Service Deliverables**:
+- S3 integration for secure file storage
+- File metadata management in PostgreSQL
+- Upload/download API with presigned URLs
+- Image processing pipeline for property photos
+- Document versioning and access control
+
+**API Endpoints**:
+```typescript
+// Property Service APIs
+POST   /api/v1/properties              # Create property
+GET    /api/v1/properties              # List properties
+GET    /api/v1/properties/{id}         # Get property details
+PUT    /api/v1/properties/{id}         # Update property
+DELETE /api/v1/properties/{id}         # Delete property
+POST   /api/v1/properties/{id}/parcels # Add parcel
+
+// Document Service APIs
+POST   /api/v1/documents/upload        # Upload file
+GET    /api/v1/documents/{id}          # Get file metadata
+GET    /api/v1/documents/{id}/download # Download file
+DELETE /api/v1/documents/{id}          # Delete file
+```
+
+#### Week 7-8: Lease & Section 180 Services
+**Objectives**: Implement core business workflows
+
+**Lease Service Deliverables**:
+- Lease creation and configuration workflow
+- Application management and farmer matching
+- Agreement generation and digital signing
+- Payment tracking and lease monitoring
+- Integration with Property Service for land designation
+
+**Section 180 Service Deliverables**:
+- Tax program enrollment workflow
+- Process tracking with status updates
+- Soil sampling coordination
+- Report generation and delivery
+- Integration with external lab services
+
+**Event-Driven Integration**:
+```typescript
+// Cross-service communication via events
+class PropertyService {
+  async createProperty(data: CreatePropertyDto): Promise<Property> {
+    const property = await this.repository.create(data);
+    
+    // Notify other services
+    await this.eventBus.publish('property.events', {
+      eventType: 'property.created',
+      data: property,
+      userId: data.userId
+    });
+    
+    return property;
+  }
+}
+
+class LeaseService {
+  @EventHandler('property.created')
+  async handlePropertyCreated(event: PropertyCreatedEvent): Promise<void> {
+    // Initialize lease settings for new property
+    await this.initializeLeaseSettings(event.data);
+  }
+}
+```
+
+### 15.4 Phase 3: Advanced Services (Weeks 9-12)
+
+#### Week 9-10: Search & Analytics Services
+**Objectives**: Enable advanced search and data insights
+
+**Search Service Deliverables**:
+- OpenSearch cluster integration
+- Property and lease indexing pipeline
+- Advanced search with filters and facets
+- Geospatial search capabilities
+- Search analytics and optimization
+
+**Analytics Service Deliverables**:
+- Real-time event processing from Kafka
+- Snowflake integration for data warehousing
+- Dashboard data aggregation
+- Business metrics calculation
+- Report generation for landowners
+
+#### Week 11-12: Workflow & BFF Services
+**Objectives**: Complete platform with orchestration and optimization
+
+**Workflow Service Deliverables**:
+- Multi-step process orchestration
+- Saga pattern implementation for distributed transactions
+- Process visibility and monitoring
+- Compensation logic for failed workflows
+- Integration with all business services
+
+**BFF Service Deliverables**:
+- Frontend-optimized API aggregation
+- Data transformation for UI needs
+- Caching strategies for performance
+- Request batching and optimization
+- Mobile-specific endpoints
+
+### 15.5 Development Coordination Strategy
+
+#### Parallel Development Approach
+```mermaid
+graph TB
+    subgraph "Frontend Team"
+        FE1[Phase 2: Navigation/Layout]
+        FE2[Phase 3: Forms/Data Display]
+        FE3[Phase 4: Integration Testing]
+    end
+    
+    subgraph "Backend Team"
+        BE1[Phase 1: Foundation Services]
+        BE2[Phase 2: Core Services]
+        BE3[Phase 3: Advanced Services]
+    end
+    
+    subgraph "Integration Points"
+        INT1[Auth Integration]
+        INT2[Property Management]
+        INT3[Lease Workflow]
+    end
+    
+    FE1 --> BE1
+    BE1 --> INT1
+    FE2 --> BE2
+    BE2 --> INT2
+    FE3 --> BE3
+    BE3 --> INT3
+```
+
+#### Team Coordination
+- **Daily Standups**: Cross-team updates on integration points
+- **Weekly Architecture Reviews**: Ensure API contracts align with frontend needs
+- **Sprint Planning**: Coordinate feature delivery across teams
+- **Integration Testing**: Continuous testing of frontend-backend integration
+
+### 15.6 Risk Mitigation & Contingency Planning
+
+#### Technical Risks
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|------------|
+| Monorepo Complexity | Medium | High | Start with simple structure, add complexity gradually |
+| Service Dependencies | High | Medium | Design for graceful degradation, circuit breakers |
+| Data Migration Issues | Medium | High | Extensive testing, rollback procedures |
+| Performance Bottlenecks | Medium | Medium | Load testing from day one, monitoring |
+
+#### Timeline Risks
+- **Dependency Delays**: Shared packages must be completed before services
+- **Integration Complexity**: Allow buffer time for cross-service integration
+- **Testing Overhead**: Plan for comprehensive testing at each phase
+- **Team Coordination**: Regular sync meetings to prevent blocking issues
+
+### 15.7 Success Metrics & Milestones
+
+#### Phase 1 Success Criteria
+- [ ] Monorepo setup with CI/CD pipeline
+- [ ] All shared packages functional and tested
+- [ ] Account Service with user management
+- [ ] Auth0 Adapter with token validation
+- [ ] Local development environment working
+
+#### Phase 2 Success Criteria
+- [ ] Property Service with full CRUD operations
+- [ ] Document Service with S3 integration
+- [ ] Lease Service with basic workflow
+- [ ] Section 180 Service with enrollment
+- [ ] Event-driven communication working
+
+#### Phase 3 Success Criteria
+- [ ] Search Service with OpenSearch integration
+- [ ] Analytics Service with Snowflake pipeline
+- [ ] Workflow Service with saga patterns
+- [ ] BFF Service with frontend optimization
+- [ ] Complete platform integration testing
+
+### 15.8 Post-Implementation Activities
+
+#### Production Readiness
+- Security audit and penetration testing
+- Performance testing and optimization
+- Disaster recovery testing
+- Documentation completion
+- Team training and knowledge transfer
+
+#### Continuous Improvement
+- Monitoring and alerting setup
+- Performance optimization based on real usage
+- Feature enhancement based on user feedback
+- Technical debt reduction
+- Scalability improvements
+
+## 16. Cost Optimization
 
 ### 15.1 Cost Monitoring
 
@@ -1590,10 +2201,16 @@ scaling_policies:
 
 | Decision | Options Considered | Choice | Rationale |
 |----------|-------------------|--------|-----------|
+| **Repository Strategy** | Monorepo, Multi-repo, Hybrid | **Monorepo with Nx** | Unified development, shared code, coordinated deployments |
+| **Monorepo Tool** | Nx, Lerna, Rush, Yarn Workspaces | **Nx** | TypeScript/Node.js focus, affected detection, dev tools |
+| **Shared Package Strategy** | NPM packages, Git submodules, Copy-paste | **Nx Libraries** | Type safety, refactoring support, unified versioning |
 | Container Orchestration | EKS, ECS, Fargate | EKS | Kubernetes ecosystem, portability |
 | Message Queue | SQS, Kinesis, Kafka | Kafka (MSK) | Event sourcing, no vendor lock-in |
 | API Gateway | ALB, API Gateway, Kong | API Gateway | AWS integration, built-in features |
 | Search | OpenSearch, Elasticsearch | OpenSearch | AWS managed, cost-effective |
+| **Database Strategy** | Shared DB, Service DBs, Hybrid | **Service-specific DBs** | Data isolation, independent scaling, microservices principles |
+| **Service Communication** | REST only, gRPC, Event-driven | **REST + Events** | Start simple, evolve to event-driven for scalability |
+| **Development Environment** | Docker Compose, Kubernetes, Hybrid | **Docker Compose** | Local development simplicity, mirrors production |
 
 ### B. Security Checklist
 
