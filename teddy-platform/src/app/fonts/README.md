@@ -1,35 +1,37 @@
 # Font Files
 
-This directory should contain the Obviously font files. Please add the following files from your Obviously font installation:
+This directory contains the Obviously font files in .otf format.
 
-## Required Font Files
+## Current Font Files ✅
 
-- `Obviously-Light.woff2` (weight: 300)
-- `Obviously-Regular.woff2` (weight: 400)
-- `Obviously-Medium.woff2` (weight: 500)
-- `Obviously-SemiBold.woff2` (weight: 600)
-- `Obviously-Bold.woff2` (weight: 700)
+- `Obviously-Light.otf` (weight: 300)
+- `Obviously-Regular.otf` (weight: 400)
+- `Obviously-Medium.otf` (weight: 500)
+- `Obviously-Semibold.otf` (weight: 600)
+- `Obviously-Bold.otf` (weight: 700)
 
 ## Font Usage
 
-The fonts are configured in `../fonts.ts` and will be automatically loaded by Next.js with the following CSS variables:
+The fonts are configured in `../fonts.ts` using Next.js `localFont` and will be automatically loaded with the following CSS variables:
 
-- `--font-obviously` - Obviously font family
-- `--font-inter` - Inter font family (from Google Fonts)
+- `--font-obviously` - Obviously font family (for headings and brand elements)
+- `--font-inter` - Inter font family (from Google Fonts, for body text)
 
-## Fallback
+## Font Loading Configuration
 
-If Obviously fonts are not available, the system will fall back to:
-1. system-ui
-2. arial
+- **Display**: `block` - waits for Obviously fonts to load before displaying text
+- **Fallback Chain**: Obviously → system-ui → -apple-system → Segoe UI → Roboto → Helvetica Neue → Arial → sans-serif
+- **Weights**: All 5 weights (300, 400, 500, 600, 700) are loaded and available
 
-## Converting Fonts
+## Typography Usage
 
-If you have Obviously fonts in other formats (.otf, .ttf), you can convert them to .woff2 using:
+- **Headings (h1-h6)**: Use Obviously font with appropriate weights
+- **Body Text**: Uses Inter font for optimal readability
+- **UI Elements**: Use Inter font for consistency
 
-1. Online converters like CloudConvert
-2. FontSquirrel Webfont Generator
-3. Command line tools like `woff2_compress`
+## Browser Support
+
+.otf fonts are supported in all modern browsers. Next.js will automatically optimize font loading for performance.
 
 ## License
 

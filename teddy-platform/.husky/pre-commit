@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+
+# Change to the teddy-platform directory and run lint-staged
+cd "$(dirname "$0")/.." && npx lint-staged

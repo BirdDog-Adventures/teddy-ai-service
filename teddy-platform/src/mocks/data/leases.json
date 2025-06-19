@@ -13,10 +13,10 @@
         "tillableAcres": 185,
         "irrigatedAcres": 120,
         "coordinates": [
-          [42.5290, -92.4470],
-          [42.5290, -92.4430],
-          [42.5250, -92.4430],
-          [42.5250, -92.4470]
+          [42.529, -92.447],
+          [42.529, -92.443],
+          [42.525, -92.443],
+          [42.525, -92.447]
         ]
       },
       "terms": {
@@ -52,10 +52,7 @@
           "Excellent drainage",
           "Close to grain elevators"
         ],
-        "photos": [
-          "/images/lease-1-field1.jpg",
-          "/images/lease-1-field2.jpg"
-        ],
+        "photos": ["/images/lease-1-field1.jpg", "/images/lease-1-field2.jpg"],
         "documents": [
           {
             "id": "lease-doc-1",
@@ -103,10 +100,10 @@
         "tillableAcres": 0,
         "irrigatedAcres": 0,
         "coordinates": [
-          [42.4940, -92.3440],
-          [42.4940, -92.3410],
-          [42.4920, -92.3410],
-          [42.4920, -92.3440]
+          [42.494, -92.344],
+          [42.494, -92.341],
+          [42.492, -92.341],
+          [42.492, -92.344]
         ]
       },
       "terms": {
@@ -142,10 +139,7 @@
           "Livestock shelter included",
           "Loading facilities available"
         ],
-        "photos": [
-          "/images/lease-2-pasture1.jpg",
-          "/images/lease-2-creek.jpg"
-        ],
+        "photos": ["/images/lease-2-pasture1.jpg", "/images/lease-2-creek.jpg"],
         "documents": []
       },
       "status": "published",
@@ -186,10 +180,10 @@
         "tillableAcres": 95,
         "irrigatedAcres": 95,
         "coordinates": [
-          [42.0320, -93.6350],
-          [42.0320, -93.6300],
-          [42.0280, -93.6300],
-          [42.0280, -93.6350]
+          [42.032, -93.635],
+          [42.032, -93.63],
+          [42.028, -93.63],
+          [42.028, -93.635]
         ]
       },
       "terms": {
@@ -226,10 +220,7 @@
           "Flexible use terms",
           "Long-term partnership opportunity"
         ],
-        "photos": [
-          "/images/lease-3-field.jpg",
-          "/images/lease-3-barn.jpg"
-        ],
+        "photos": ["/images/lease-3-field.jpg", "/images/lease-3-barn.jpg"],
         "documents": [
           {
             "id": "lease-doc-2",
@@ -290,7 +281,11 @@
       "email": "lisa.martinez@ranchmail.com",
       "phone": "+1 (555) 345-6789",
       "experience": "8 years",
-      "specialties": ["Cattle grazing", "Pasture management", "Organic practices"],
+      "specialties": [
+        "Cattle grazing",
+        "Pasture management",
+        "Organic practices"
+      ],
       "rating": 4.6,
       "reviewCount": 7
     },
@@ -310,7 +305,11 @@
       "email": "david.anderson@farmops.com",
       "phone": "+1 (555) 567-8901",
       "experience": "20 years",
-      "specialties": ["Diversified farming", "Crop rotation", "Farm management"],
+      "specialties": [
+        "Diversified farming",
+        "Crop rotation",
+        "Farm management"
+      ],
       "rating": 4.7,
       "reviewCount": 23
     }

@@ -10,7 +10,7 @@ Teddy Platform is BirdDog's modern, microservices-ready landowner application bu
 
 ### Prerequisites
 
-- Node.js 24+ 
+- Node.js 24+
 - npm or yarn
 - Obviously fonts (see [Font Setup](#font-setup))
 
@@ -59,7 +59,7 @@ teddy-platform/
 ### Brand Colors
 
 - **Hunter Orange** (`#FF4B00`) - Primary brand color
-- **Midnight** (`#00003A`) - Secondary brand color  
+- **Midnight** (`#00003A`) - Secondary brand color
 - **Earth Tones** (`#808285`, `#58595B`) - Neutral colors
 - **Sand** (`#F3F3EF`) - Background color
 - **Accent Colors** - Grass (`#00C17E`), Sun (`#FFC400`), Water (`#41D7EC`)
@@ -149,6 +149,7 @@ The application uses Obviously fonts for brand elements. To set up fonts:
 
 1. Obtain Obviously font files (.woff2 format preferred)
 2. Place font files in `src/app/fonts/`:
+
    - `Obviously-Light.woff2`
    - `Obviously-Regular.woff2`
    - `Obviously-Medium.woff2`
@@ -184,21 +185,25 @@ If Obviously fonts are not available, the system falls back to system fonts.
 The application includes comprehensive mock data for development:
 
 ### Users
+
 - Sarah Johnson (Owner) - Primary landowner persona
-- Mike Thompson (Manager) - Property manager persona  
+- Mike Thompson (Manager) - Property manager persona
 - Jennifer Davis (Viewer) - Accountant/viewer persona
 
 ### Properties
+
 - Johnson Family Farm (200 acres, Iowa)
 - Riverside Pasture (75 acres, Iowa)
 - Heritage Acres (150 acres, Iowa)
 
 ### Leases
+
 - Active corn/soybean lease ($50,875/year)
 - Published cattle grazing lease ($5,950/year)
 - Multi-year flexible lease ($28,000/year)
 
 Mock data is located in `src/mocks/data/` and includes realistic:
+
 - Property details with GPS coordinates
 - Lease terms and pricing structures
 - Application workflows

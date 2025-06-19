@@ -9,15 +9,16 @@ export const birdDogTokens = {
     sand: '#F3F3EF',
     white: '#FFFFFF',
     black: '#000000',
-    
+
     // Secondary Palette
     sun: '#FFC400',
     grass: '#00C17E',
     water: '#41D7EC',
   },
   fonts: {
-    brand: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    body: 'Inter, system-ui, sans-serif',
+    brand:
+      'var(--font-obviously), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    body: 'var(--font-inter), Inter, system-ui, sans-serif',
   },
   spacing: {
     xs: '4px',

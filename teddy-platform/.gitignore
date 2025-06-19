@@ -175,12 +175,9 @@ Thumbs.db
 *.backup
 *.old
 
-# Font files (until added by user)
-src/app/fonts/*.woff2
-src/app/fonts/*.woff
-src/app/fonts/*.ttf
-src/app/fonts/*.otf
-!src/app/fonts/README.md
+# Font files are now included in repository
+# Obviously fonts are properly licensed and committed
+# !src/app/fonts/README.md (no longer needed)
 
 # Build artifacts
 *.tgz
