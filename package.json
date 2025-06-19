@@ -15,7 +15,7 @@
     "affected:lint": "nx affected --target=lint",
     "web:dev": "nx dev web",
     "web:build": "nx build web",
-    "prepare": "husky install"
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^9.8.0",

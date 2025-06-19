@@ -1,7 +1,0 @@
-> rollup -c rollup.config.cjs
-
-[36m
-[1m/Users/nickkirkes/rowdycloud/projects/birddog/birddog-teddy/packages/types/src/index.ts[22m → [1m../../dist/packages/types, ../../dist/packages/types[22m...[39m
-  [1mindex.cjs.js[22m [36m79 Bytes[39m
-  [1mindex.esm.js[22m [36m59 Bytes[39m
-[32mcreated [1m../../dist/packages/types, ../../dist/packages/types[22m in [1m1.3s[22m[39m
