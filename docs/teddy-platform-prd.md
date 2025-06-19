@@ -26,22 +26,25 @@
 
 ## 1. Executive Summary
 
-Teddy is BirdDog's next-generation landowner platform designed to replace the existing monolithic system with a modern, microservices-based architecture. The platform will enable landowners to efficiently manage their properties, create and manage agricultural leases, and participate in BirdDog's Section 180 tax optimization program.
+Teddy is BirdDog's next-generation landowner platform designed with Property Discovery as the primary first-touch experience. The platform combines sophisticated mapping technology with agricultural intelligence to create a Zillow-like experience specifically tailored for rural landowners, enabling them to discover, claim, and optimize their agricultural properties.
 
 ### Key Objectives
-- Reduce landowner onboarding time from days to minutes
-- Enable self-service property and lease management
-- Capture comprehensive event data for analytics and AI
-- Achieve 99.99% uptime with enterprise-grade security
-- Support 10x growth in users and transactions
+- Provide intuitive property discovery for rural addresses with <5 second response time
+- Enable property claiming with multi-step verification in <15 minutes
+- Convert anonymous browsers to registered users through progressive disclosure
+- Support Texas pilot with 5 counties initially, scalable nationwide
+- Achieve 99.99% uptime with enterprise-grade security for agricultural data
 
 ### Scope
-This PRD covers the core Teddy platform including:
+This PRD covers the core Teddy platform with Property Discovery focus:
+- Property discovery and search (MapBox + Google Maps integration)
+- Property intelligence and agricultural data (USDA APIs + Snowflake)
+- Property claiming and ownership verification
+- Progressive disclosure based on user status
 - Account and property management
-- Ag/farm lease management (overview only - separate PRD required)
+- Ag/farm lease management (integrated with property discovery)
 - Section 180 tax program integration
-- Notification and communication systems
-- Analytics and reporting infrastructure
+- Mobile-first responsive design with offline capability
 
 ## 2. Product Overview
 
@@ -49,28 +52,33 @@ This PRD covers the core Teddy platform including:
 Create the most intuitive and powerful land management platform that enables landowners to maximize the value of their properties through multiple revenue streams.
 
 ### 2.2 Core Capabilities
-1. **Account Management**: User registration, authentication, and profile management
-2. **Property Management**: Comprehensive property details, documentation, and media
-3. **Lease Management**: Create, publish, and manage agricultural leases
-4. **Section 180 Program**: Tax optimization service workflow
-5. **Analytics & Insights**: Revenue tracking and optimization recommendations
-6. **Communication**: In-platform messaging and notifications
+1. **Property Discovery**: Full-screen map interface with property search and visualization
+2. **Agricultural Intelligence**: Soil quality, crop history, and USDA data integration
+3. **Property Claiming**: Multi-step verification workflow for ownership
+4. **Progressive Disclosure**: Tiered data access (anonymous → registered → verified owner)
+5. **Account Management**: User registration, authentication, and profile management
+6. **Property Management**: Comprehensive property details, documentation, and media
+7. **Lease Management**: Create, publish, and manage agricultural leases from claimed properties
+8. **Section 180 Program**: Tax optimization service workflow
+9. **Mobile Optimization**: Offline capability and progressive web app features
 
 ### 2.3 Key Differentiators
-- Lightning-fast onboarding (<5 minutes)
-- AI-powered recommendations for revenue optimization
-- Unified dashboard for all revenue streams
-- Mobile-responsive design
-- Enterprise-grade security and reliability
+- **Property Discovery Excellence**: <2s map load, <500ms search response for rural properties
+- **Agricultural Intelligence**: First platform to integrate USDA data with property discovery
+- **Progressive Disclosure**: Sophisticated data access tiers driving user conversion
+- **Rural Address Handling**: Hybrid geocoding (MapBox + Google) for rural properties
+- **Mobile-First Design**: Offline capability for field use by rural landowners
+- **Texas Pilot Strategy**: Focused launch with 5 counties using Regrid data
 
 ## 3. User Personas
 
-### 3.1 Primary Persona: Sarah the Landowner
+### 3.1 Primary Persona: Sarah the Landowner (Property Discovery Focus)
 - **Role**: Owner
-- **Profile**: Owns 500-5,000 acres of mixed-use land
-- **Goals**: Maximize land revenue, minimize management overhead
-- **Pain Points**: Complex lease negotiations, tax optimization complexity
-- **Tech Savviness**: Moderate to high
+- **Profile**: Owns 500-5,000 acres of mixed-use land in rural Texas
+- **Goals**: Discover property potential, understand agricultural value, maximize land revenue
+- **Pain Points**: Difficulty finding property information, understanding soil quality, complex lease negotiations
+- **Tech Savviness**: Moderate, primarily uses mobile devices
+- **Discovery Journey**: Searches by rural address, wants to see property boundaries and agricultural data
 
 ### 3.2 Secondary Persona: Mike the Property Manager
 - **Role**: Manager (Admin)
@@ -88,29 +96,178 @@ Create the most intuitive and powerful land management platform that enables lan
 
 ## 4. Functional Requirements
 
-### 4.1 Account Management
+### 4.1 Property Discovery & First-Touch Experience
 
-#### 4.1.1 User Registration
+#### 4.1.1 Landing Page with Hero Map
 **Priority**: P0 (Critical)
 
 **User Stories**:
-- As a landowner, I want to create an account quickly so I can start managing my properties
-- As a landowner, I want to verify my email to ensure account security
+- As an anonymous user, I want to see a full-screen map so I can explore properties
+- As a landowner, I want to search for my property by address so I can view its information
+- As a mobile user, I want to use my current location to find nearby properties
 
 **Acceptance Criteria**:
-- User can register with email and password
-- Email verification required before full access
-- Password must meet security requirements (min 8 chars, mixed case, numbers, special)
-- Social login options available (Google, Apple)
-- Registration captures basic profile information
+- Full-screen MapBox map as hero background with satellite imagery
+- Floating search bar with address autocomplete
+- Sample property cards overlaying the map for Texas pilot counties
+- Smooth zoom animations to searched properties
+- "Claim Your Property" CTA for conversions
+- Auto-detect user location and zoom to nearest pilot county
+- Mobile-responsive design with touch-friendly controls
 
 **Functional Flow**:
-1. User clicks "Get Started" on landing page
-2. Enters email and creates password
-3. Receives verification email
-4. Clicks verification link
-5. Completes basic profile (name, phone, address)
-6. Redirected to onboarding wizard
+1. User lands on homepage with full-screen map
+2. Map centers on Texas pilot counties with sample properties visible
+3. User searches by address, coordinates, or parcel ID
+4. Map smoothly animates to property location
+5. Property boundaries and basic info displayed
+6. User can click property for detailed profile
+7. Registration prompt after viewing 2 properties
+
+#### 4.1.2 Property Search & Geocoding
+**Priority**: P0 (Critical)
+
+**User Stories**:
+- As a landowner, I want to search by rural address so I can find my property
+- As a user, I want to search by coordinates when I don't have an address
+- As a landowner, I want to search by parcel ID for direct property lookup
+
+**Acceptance Criteria**:
+- Hybrid geocoding (MapBox primary, Google Places fallback)
+- Support for rural route addresses (RR, FM roads, County Roads)
+- Coordinate search (latitude/longitude pairs)
+- Parcel ID lookup by county
+- Section/Township/Range grid system support
+- Auto-complete suggestions with 300ms debounce
+- Search results in <500ms
+- Geocoding result caching for performance
+
+**Search Implementation**:
+```typescript
+interface SearchMode {
+  type: 'address' | 'coordinates' | 'parcelId' | 'plss';
+  placeholder: string;
+  validator: (input: string) => boolean;
+}
+
+// Hybrid geocoding with fallback
+const geocodeAddress = async (query: string) => {
+  try {
+    // Try MapBox first (100K free/month)
+    const mapboxResult = await searchMapBox(query);
+    if (mapboxResult.confidence > 0.8) return mapboxResult;
+    
+    // Fallback to Google Places API
+    return await searchGoogle(query);
+  } catch (error) {
+    // Offline fallback to cached data
+    return searchOfflineCache(query);
+  }
+};
+```
+
+#### 4.1.3 Property Profile with Progressive Disclosure
+**Priority**: P0 (Critical)
+
+**User Stories**:
+- As an anonymous user, I want to see basic property information to evaluate the platform
+- As a registered user, I want to access detailed soil and crop data to make informed decisions
+- As a verified owner, I want full property analytics to optimize my land use
+
+**Acceptance Criteria**:
+- Three-tier progressive disclosure system
+- Anonymous users see: boundaries, acreage, county, general land use
+- Registered users see: soil quality, crop history, ownership info, assessed value
+- Verified owners see: detailed analytics, revenue tools, management features
+- Registration prompts at appropriate disclosure boundaries
+- Mobile-optimized profile pages with offline caching
+
+**Progressive Disclosure Tiers**:
+```typescript
+const anonymousData = {
+  basicInfo: {
+    acreage: true,
+    county: true,
+    generalLocation: true,
+    propertyType: true
+  },
+  premiumTeaser: {
+    blurredSoilMap: true,
+    lockedMetrics: true,
+    ctaMessage: "Create free account to unlock soil analysis"
+  }
+};
+
+const registeredData = {
+  ...anonymousData.basicInfo,
+  enhancedInfo: {
+    soilQuality: true,
+    cropHistory: true,
+    ownerName: true,
+    assessedValue: true,
+    nearbyComps: true
+  }
+};
+
+const ownerData = {
+  ...registeredData,
+  ownerTools: {
+    revenueCalculator: true,
+    leaseManager: true,
+    section180Tools: true,
+    documentVault: true
+  }
+};
+```
+
+### 4.2 Account Management (Updated for Property Discovery)
+
+#### 4.2.1 User Registration (Progressive)
+**Priority**: P0 (Critical)
+
+**User Stories**:
+- As a user, I want to register quickly after viewing properties so I can access enhanced data
+- As a landowner, I want to claim my property so I can manage it
+
+**Acceptance Criteria**:
+- Registration triggered after viewing 2 properties
+- Email-only initial registration for speed
+- Progressive profiling (name, phone collected later)
+- Social login options (Google, Apple)
+- Email verification required for enhanced access
+- Registration value proposition modal with visual previews
+
+**Functional Flow**:
+1. User views 1-2 properties anonymously
+2. Soft registration prompt appears
+3. User enters email and creates password
+4. Immediate access to registered-tier data
+5. Email verification for claiming capabilities
+6. Progressive profiling during first property save/claim
+
+#### 4.2.2 Property Claiming Workflow
+**Priority**: P0 (Critical)
+
+**User Stories**:
+- As a landowner, I want to claim my property so I can access owner features
+- As a landowner, I want to verify my ownership through document upload
+
+**Acceptance Criteria**:
+- Multi-step claiming wizard with progress indication
+- Identity verification (name, phone, address)
+- Ownership verification through document upload
+- Supported documents: tax bill, deed, insurance, utility bill
+- Mobile camera integration for document capture
+- Verification status tracking and notifications
+- 48-hour review period with email updates
+
+**Claiming Workflow**:
+1. User clicks "Claim This Property" on property profile
+2. Identity confirmation step (name, phone, address)
+3. Ownership verification step (document upload)
+4. Review and submit for verification
+5. Email confirmation and status tracking
+6. Approval notification and owner access granted
 
 #### 4.1.2 Authentication & Authorization
 **Priority**: P0 (Critical)
@@ -150,188 +307,236 @@ Create the most intuitive and powerful land management platform that enables lan
 - Configure SMS notification settings
 - View login history and active sessions
 
-### 4.2 Property Management
+### 4.3 Property Management (Enhanced for Discovery)
 
-#### 4.2.1 Property Creation
+#### 4.3.1 Property Intelligence Integration
 **Priority**: P0 (Critical)
 
 **User Stories**:
-- As a landowner, I want to add my properties to the platform
-- As a landowner, I want to provide detailed information about each property
+- As a landowner, I want to see agricultural intelligence about my property
+- As a user, I want to understand soil quality and crop potential
 
 **Acceptance Criteria**:
-- Multi-step property creation wizard
-- Property naming and description
-- Location setting (address or GPS coordinates)
-- Acreage input with multiple parcels support
-- Property type selection (agricultural, recreational, mixed)
-- Document upload (deeds, surveys, maps)
-- Photo/video gallery
-- Save draft and resume later functionality
+- Snowflake integration for Regrid property boundaries
+- USDA API integration for soil quality data
+- Crop history visualization (5-year timeline)
+- Productivity ratings and scores
+- Water rights and irrigation information
+- Conservation program eligibility
+- Market analysis and comparable properties
 
-**Property Data Model**:
-```
-Property {
-  id: UUID
-  name: string
-  description: text
-  location: {
-    address: Address
-    coordinates: [lat, lng]
-    parcels: Parcel[]
-  }
-  acreage: {
-    total: number
-    tillable: number
-    pasture: number
-    woodland: number
-    other: number
-  }
-  features: string[]
-  documents: Document[]
-  media: Media[]
-  status: enum [active, inactive, pending]
-  created_at: timestamp
-  updated_at: timestamp
+**Agricultural Intelligence Data Model**:
+```typescript
+interface PropertyIntelligence {
+  id: string;
+  propertyId: string;
+  
+  // Regrid data from Snowflake
+  boundaries: GeoJSON.Polygon;
+  legalDescription: string;
+  ownershipHistory: OwnershipRecord[];
+  
+  // USDA data
+  soilData: {
+    types: SoilType[];
+    qualityRating: number; // 0-100
+    drainageClass: string;
+    slopeRange: string;
+  };
+  
+  cropHistory: {
+    year: number;
+    cropType: string;
+    acreage: number;
+    yield?: number;
+  }[];
+  
+  // Calculated metrics
+  productivityScore: number;
+  revenueRange: {
+    min: number;
+    max: number;
+    currency: 'USD';
+  };
+  
+  // Market data
+  comparableProperties: Property[];
+  marketTrends: MarketTrend[];
 }
 ```
 
-#### 4.2.2 Property Dashboard
-**Priority**: P0 (Critical)
+#### 4.3.2 Property Dashboard (Discovery-Enhanced)
+**Priority**: P1 (High)
 
 **User Stories**:
-- As a landowner, I want to see all my properties at a glance
-- As a landowner, I want to quickly access property details and actions
+- As a landowner, I want to see all my claimed properties with intelligence data
+- As a user, I want to see my saved properties and continue exploring
 
 **Acceptance Criteria**:
-- Grid/list view toggle
-- Property cards showing key information
-- Quick actions (edit, view leases, analytics)
-- Search and filter capabilities
-- Sort by name, acreage, location, revenue
+- Separate sections for claimed vs saved properties
+- Property cards showing intelligence highlights
+- Quick access to claiming workflow for saved properties
+- Revenue potential indicators
+- Lease opportunity suggestions
+- Mobile-optimized card layout with swipe actions
 
-### 4.3 Ag/Farm Lease Management (Overview)
+**Dashboard Sections**:
+1. **My Properties** (claimed/verified)
+2. **Saved Properties** (registered users)
+3. **Recently Viewed** (all users)
+4. **Recommended Properties** (based on location/preferences)
 
-*Note: Detailed requirements will be provided in a separate Ag Lease Management PRD*
+### 4.4 Ag/Farm Lease Management (Integrated with Discovery)
 
-#### 4.3.1 Core Capabilities
-**Priority**: P0 (Critical)
+*Note: Detailed requirements are provided in the separate Ag Lease Management PRD*
+
+#### 4.4.1 Core Capabilities (Discovery Integration)
+**Priority**: P1 (High)
 
 **High-Level Functional Requirements**:
-- Create and configure lease listings
-- Set lease terms (duration, start date, renewal options)
-- Define pricing (per acre, flat rate, revenue share)
-- Specify land use restrictions
-- Publish to BirdDog marketplace
-- Manage inquiries and applications
-- Execute lease agreements
-- Track lease status and payments
+- Create lease listings from claimed properties
+- Leverage property intelligence for lease optimization
+- Set lease terms with AI-powered pricing suggestions
+- Define land use based on soil and crop data
+- Publish to BirdDog marketplace with enhanced property data
+- Manage inquiries with property intelligence context
+- Execute lease agreements with property documentation
+- Track lease performance against property potential
 
-**User Flow Overview**:
-1. Select property for leasing
-2. Define leaseable areas
-3. Set lease terms and pricing
-4. Add requirements and restrictions
-5. Review and publish
-6. Receive and review applications
-7. Negotiate and finalize terms
-8. Execute digital agreement
-9. Monitor lease performance
+**Discovery-Enhanced User Flow**:
+1. Select claimed property for leasing
+2. Review property intelligence and recommendations
+3. Define leaseable areas using boundary data
+4. Set lease terms with market-based pricing suggestions
+5. Add requirements based on soil and crop analysis
+6. Review and publish with enhanced property profile
+7. Receive applications with farmer matching based on property type
+8. Negotiate using property intelligence insights
+9. Execute digital agreement with property documentation
+10. Monitor lease performance against property potential
 
-### 4.4 Section 180 Tax Program
-
-#### 4.4.1 Program Registration
-**Priority**: P0 (Critical)
-
-**User Stories**:
-- As a landowner, I want to enroll my property in the Section 180 program
-- As a landowner, I want to understand the program benefits and requirements
-
-**Acceptance Criteria**:
-- Educational content about Section 180
-- Eligibility checker based on property details
-- Simple enrollment process
-- Document requirements clearly stated
-- Digital consent and agreement signing
-- Integration with BirdDog's Section 180 service
-
-**Registration Flow**:
-1. Access Section 180 from property dashboard
-2. Review program overview and benefits
-3. Complete eligibility questionnaire
-4. Upload required documents
-5. Review and sign service agreement
-6. Receive confirmation and next steps
-
-#### 4.4.2 Process Tracking
+#### 4.4.2 Property Intelligence for Leasing
 **Priority**: P1 (High)
 
 **User Stories**:
-- As a landowner, I want to track the progress of my Section 180 assessment
-- As a landowner, I want to receive my soil analysis reports
+- As a landowner, I want lease pricing suggestions based on my property's soil quality
+- As a landowner, I want to see which crops perform best on my land for lease terms
 
 **Acceptance Criteria**:
-- Visual progress tracker showing current stage
-- Status updates at each milestone
-- Document repository for reports
-- Downloadable PDF reports
-- Email notifications for status changes
+- Pricing recommendations based on soil quality and local market rates
+- Crop suitability analysis for lease restrictions
+- Yield potential estimates for revenue-share leases
+- Comparable lease rates from similar properties
+- Seasonal timing recommendations based on crop calendar
 
-**Process Stages**:
-1. Registration Complete
-2. Scheduling Soil Sampling
-3. Sampling in Progress
-4. Lab Analysis
-5. Report Generation
-6. Report Available
-7. Tax Filing Support
+### 4.5 Section 180 Tax Program (Enhanced with Property Intelligence)
 
-### 4.5 Dashboard & Analytics
-
-#### 4.5.1 Unified Dashboard
+#### 4.5.1 Program Registration (Discovery-Enhanced)
 **Priority**: P1 (High)
 
 **User Stories**:
-- As a landowner, I want to see all my revenue streams in one place
-- As a landowner, I want to track my property performance
+- As a landowner, I want to see Section 180 eligibility based on my property intelligence
+- As a landowner, I want to understand potential tax benefits using my property data
 
 **Acceptance Criteria**:
-- Overview cards for key metrics
-- Revenue breakdown by property and type
-- Active leases summary
-- Section 180 status
-- Recent activity feed
-- Quick actions for common tasks
+- Eligibility pre-screening using property intelligence data
+- Benefit calculator using property acreage and soil quality
+- Educational content tailored to property characteristics
+- Streamlined enrollment using existing property documentation
+- Integration with property claiming verification documents
+- Digital consent leveraging verified ownership status
 
-**Key Metrics**:
-- Total revenue (current year)
-- Active leases count
-- Average revenue per acre
-- Properties under management
-- Pending actions
+**Discovery-Enhanced Registration Flow**:
+1. Access Section 180 from claimed property profile
+2. View pre-calculated eligibility and benefits based on property data
+3. Review program overview with property-specific examples
+4. Complete simplified questionnaire (pre-filled from property data)
+5. Leverage existing property documents for enrollment
+6. Review and sign service agreement with property context
+7. Receive confirmation with property-specific timeline
 
-#### 4.5.2 Reporting
+#### 4.5.2 Process Tracking (Integrated)
+**Priority**: P1 (High)
+
+**User Stories**:
+- As a landowner, I want to track Section 180 progress alongside my property intelligence
+- As a landowner, I want to see how Section 180 results enhance my property profile
+
+**Acceptance Criteria**:
+- Progress tracking integrated with property dashboard
+- Section 180 results added to property intelligence
+- Enhanced soil analysis integrated with existing USDA data
+- Tax benefit calculations updated in property revenue tools
+- Comparative analysis with property potential
+
+**Enhanced Process Stages**:
+1. Registration Complete (using property data)
+2. Scheduling Soil Sampling (coordinated with property access)
+3. Sampling in Progress (tracked on property map)
+4. Lab Analysis (enhanced with existing soil data)
+5. Report Generation (integrated with property intelligence)
+6. Report Available (added to property profile)
+7. Tax Filing Support (integrated with property revenue tracking)
+
+### 4.6 Dashboard & Analytics (Property Discovery Focused)
+
+#### 4.6.1 Discovery-Enhanced Dashboard
+**Priority**: P1 (High)
+
+**User Stories**:
+- As a landowner, I want to see my property portfolio with intelligence insights
+- As a user, I want to track my property discovery journey and saved properties
+
+**Acceptance Criteria**:
+- Property discovery metrics (properties viewed, saved, claimed)
+- Intelligence highlights across property portfolio
+- Revenue optimization opportunities based on property data
+- Active leases with property performance context
+- Section 180 status with property-specific benefits
+- Property comparison tools and market insights
+
+**Key Metrics (Discovery-Enhanced)**:
+- Properties discovered and claimed
+- Total portfolio acreage and value
+- Revenue potential vs actual (optimization opportunities)
+- Soil quality distribution across portfolio
+- Active leases with performance vs potential
+- Section 180 benefits realized
+
+#### 4.6.2 Property Intelligence Reporting
 **Priority**: P2 (Medium)
 
 **User Stories**:
-- As a landowner, I want to generate financial reports
-- As a viewer, I want to export data for tax preparation
+- As a landowner, I want to generate property intelligence reports
+- As a landowner, I want to export property data for analysis
 
 **Acceptance Criteria**:
-- Pre-built report templates
-- Custom date range selection
-- Export to PDF and CSV
-- Email report delivery
-- Report scheduling
+- Property intelligence summary reports
+- Soil quality and crop history analysis
+- Revenue optimization recommendations
+- Market comparison reports
+- Portfolio performance analysis
+- Export to PDF with maps and charts
+- Integration with tax preparation data
+
+**Report Types**:
+1. **Property Intelligence Summary**: Soil, crops, productivity
+2. **Revenue Optimization Report**: Lease potential, Section 180 benefits
+3. **Portfolio Analysis**: Multi-property comparison and insights
+4. **Market Analysis**: Comparable properties and trends
+5. **Tax Preparation Package**: All relevant property and revenue data
 
 ## 5. Non-Functional Requirements
 
-### 5.1 Performance
-- Page load time: <2 seconds (P95)
+### 5.1 Performance (Property Discovery Focused)
+- Map initial load time: <2 seconds (P95)
+- Property search response: <500ms (P95)
 - API response time: <200ms (P95)
-- Search results: <500ms
+- Property boundary rendering: <1 second
+- Geocoding response: <300ms (P95)
 - File upload: Support up to 100MB per file
-- Concurrent users: Support 10,000 active users
+- Concurrent map users: Support 10,000 active users
+- Offline property caching: 50 properties per user
 
 ### 5.2 Reliability
 - Uptime: 99.99% availability
@@ -376,21 +581,30 @@ Property {
 - Reusable component library
 - Storybook for component documentation
 
-### 6.4 Key User Flows
+### 6.4 Key User Flows (Property Discovery Focused)
 
-#### Onboarding Flow
-1. Account creation (2 screens)
-2. Property setup wizard (5 steps)
-3. Dashboard tour (optional)
-4. First action prompt (lease or Section 180)
+#### Property Discovery Flow
+1. Landing page with full-screen map
+2. Property search (address, coordinates, parcel ID)
+3. Property profile view with progressive disclosure
+4. Registration prompt after 2 properties viewed
+5. Enhanced data access for registered users
+6. Property claiming workflow for owners
 
-#### Property Management Flow
-1. Dashboard view
-2. Property selection
-3. Property details/edit
-4. Action selection (lease, Section 180, edit)
-5. Complete action
-6. Return to dashboard
+#### Property Claiming Flow
+1. "Claim This Property" button on property profile
+2. Identity verification (name, phone, address)
+3. Ownership verification (document upload)
+4. Review and submit for verification
+5. Email confirmation and status tracking
+6. Approval and owner dashboard access
+
+#### Mobile Discovery Flow
+1. Mobile-optimized map interface
+2. Touch-friendly search and navigation
+3. Camera integration for document upload
+4. Offline property caching for field use
+5. Progressive web app installation prompt
 
 ## 7. System Architecture Overview
 
@@ -401,25 +615,31 @@ Property {
 - API-first development
 - Cloud-native deployment
 
-### 7.2 Core Services
-1. **Account Service**: User management and authentication
-2. **Property Service**: Property CRUD and management
-3. **Lease Service**: Lease lifecycle management
-4. **Section 180 Service**: Tax program workflow
-5. **Notification Service**: Email, SMS, and in-app notifications
-6. **Analytics Service**: Event processing and reporting
-7. **Document Service**: File storage and management
-8. **Search Service**: Property and lease search
+### 7.2 Core Services (Property Discovery Focused)
+1. **Account Service**: User management and authentication with progressive disclosure
+2. **Property Discovery Service**: Property search, profiles, and intelligence
+3. **Property Search Service**: Rural address geocoding and filtering
+4. **Geocoding Service**: MapBox + Google Maps integration
+5. **Property Claiming Service**: Ownership verification workflow
+6. **Lease Service**: Lease lifecycle management integrated with property discovery
+7. **Section 180 Service**: Tax program workflow enhanced with property intelligence
+8. **Notification Service**: Email, SMS, and in-app notifications
+9. **Analytics Service**: Property discovery metrics and reporting
+10. **Document Service**: File storage and verification document management
 
-### 7.3 Technology Stack
+### 7.3 Technology Stack (Property Discovery Enhanced)
 - **Backend**: Node.js 20+, TypeScript 5+
-- **Frontend**: Next.js 14+, React 18+, Material-UI 5+
+- **Frontend**: Next.js 15+, React 18+, Material-UI 7+
 - **Database**: PostgreSQL 15+ (per service)
 - **Cache**: Redis 7+ (shared infrastructure)
-- **Message Queue**: Google Pub/Sub
-- **Search**: Elasticsearch 8+
-- **File Storage**: Google Cloud Storage
-- **Monitoring**: Sentry, Grafana, Prometheus
+- **Message Queue**: Apache Kafka (Amazon MSK)
+- **Search**: OpenSearch (AWS managed)
+- **File Storage**: S3 (AWS)
+- **Maps**: MapBox (primary), Google Maps (fallback)
+- **Data Warehouse**: Snowflake (Regrid data)
+- **External APIs**: USDA APIs for agricultural intelligence
+- **Monitoring**: CloudWatch, X-Ray, Grafana
+- **Offline Storage**: IndexedDB for property caching
 
 ## 8. Data Requirements
 
@@ -437,14 +657,21 @@ Property {
 - Elasticsearch for search indices
 - Snowflake for analytics (via event pipeline)
 
-### 8.3 Event Tracking
+### 8.3 Event Tracking (Property Discovery Enhanced)
 All user actions must emit events for analytics:
-- User registration/login
-- Property created/updated
-- Lease created/published
-- Section 180 enrollment
-- Document uploads
-- Report generation
+- Property discovery and search events
+- Property profile views and intelligence access
+- User registration/login with discovery context
+- Property claiming workflow events
+- Property saved/unsaved events
+- Geocoding requests and results
+- Map interactions and boundary views
+- Progressive disclosure tier access
+- Property comparison events
+- Lease created/published from discovered properties
+- Section 180 enrollment with property context
+- Document uploads and verification
+- Report generation and exports
 
 ## 9. Security & Compliance
 
@@ -547,49 +774,57 @@ All user actions must emit events for analytics:
 
 ## 14. Implementation Roadmap
 
-### 14.1 Phase 1: Foundation (Q1 2025)
+### 14.1 Phase 1: Property Discovery Foundation (Q1 2025)
 **Week 1-4: Architecture & Infrastructure**
-- Set up development environment
-- Configure CI/CD pipelines
-- Implement core services architecture
-- Set up monitoring and logging
+- Set up development environment with MapBox/Google Maps
+- Configure CI/CD pipelines with affected project detection
+- Implement monorepo with Nx workspace
+- Set up monitoring and logging for property discovery
 
-**Week 5-8: Core Services**
-- Account service implementation
-- Property service implementation
-- Basic notification service
-- API Gateway configuration
+**Week 5-8: Property Discovery Services**
+- Property Discovery service with Snowflake integration
+- Geocoding service (MapBox + Google fallback)
+- Property Search service with OpenSearch
+- Property Claiming service with verification workflow
 
-**Week 9-12: Frontend Foundation**
-- Next.js application setup
-- Authentication integration
-- Basic UI components
-- Property management UI
+**Week 9-12: Frontend Property Discovery**
+- Next.js application with full-screen map interface
+- MapBox integration with property boundaries
+- Property search and profile components
+- Progressive disclosure implementation
+- Mobile-responsive design with offline capability
 
-### 14.2 Phase 2: MVP Launch (Q2 2025)
-**Week 13-16: Lease Management**
-- Lease service implementation
-- Marketplace integration design
-- Lease creation UI
-- Application management
+### 14.2 Phase 2: Enhanced Discovery & Integration (Q2 2025)
+**Week 13-16: Agricultural Intelligence**
+- USDA API integration for soil and crop data
+- Property intelligence visualization
+- Property comparison tools
+- Market analysis features
 
-**Week 17-20: Section 180**
-- Section 180 service
-- Enrollment workflow
-- Progress tracking
-- Report integration
+**Week 17-20: User Management & Claiming**
+- Account service with progressive disclosure
+- Property claiming workflow implementation
+- Document verification system
+- User onboarding optimization
 
-**Week 21-24: Polish & Launch**
-- Performance optimization
-- Security hardening
-- Beta testing
-- Production deployment
+**Week 21-24: Lease & Section 180 Integration**
+- Lease service integrated with property discovery
+- Section 180 service enhanced with property intelligence
+- Performance optimization for mobile
+- Beta testing with Texas pilot counties
 
-### 14.3 Phase 3: Enhancement (Q3 2025)
-- Advanced analytics
-- AI-powered recommendations
-- Mobile app consideration
-- Additional integrations
+### 14.3 Phase 3: Scale & Enhancement (Q3 2025)
+**Week 25-28: Advanced Features**
+- Advanced property analytics and reporting
+- AI-powered property recommendations
+- Enhanced mobile features and PWA
+- Additional state expansion beyond Texas
+
+**Week 29-32: Platform Optimization**
+- Performance optimization and caching
+- Advanced search and filtering
+- Integration with additional data sources
+- Preparation for nationwide launch
 
 ## 15. Appendices
 

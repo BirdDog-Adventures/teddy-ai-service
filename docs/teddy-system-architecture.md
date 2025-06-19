@@ -28,7 +28,7 @@
 
 ## 1. Executive Summary
 
-The Teddy Platform architecture is designed as a cloud-native, microservices-based system built on AWS infrastructure. The architecture prioritizes rapid development through managed services while maintaining enterprise-grade reliability, security, and scalability.
+The Teddy Platform architecture is designed as a cloud-native, microservices-based system built on AWS infrastructure, with Property Discovery as the primary first-touch experience. The architecture prioritizes rapid development through managed services while maintaining enterprise-grade reliability, security, and scalability for agricultural landowners.
 
 ### Key Architectural Decisions
 - **Cloud Provider**: AWS (US East Region initially)
@@ -39,14 +39,17 @@ The Teddy Platform architecture is designed as a cloud-native, microservices-bas
 - **Security**: Zero-trust with AWS IAM and Auth0 integration
 - **Repository Strategy**: Monorepo with Nx workspace for unified development
 - **Shared Packages**: Common libraries for types, Redis, auth, and events
-- **Development Approach**: Phased service development starting Q1 2025
+- **Development Approach**: Property Discovery first, then lease management
+- **Map Integration**: MapBox primary with Google Maps fallback for rural addresses
+- **Data Sources**: Snowflake for Regrid data, USDA APIs for agricultural intelligence
 
 ### Architecture Goals
-1. **Developer Velocity**: Managed services and serverless where appropriate
-2. **Scalability**: Horizontal scaling with auto-scaling policies
-3. **Reliability**: 99.99% uptime with multi-AZ deployment
-4. **Security**: Defense-in-depth with encryption everywhere
-5. **Cost Efficiency**: Right-sized resources with auto-scaling
+1. **Property Discovery Excellence**: <2s map load, <500ms search response for rural properties
+2. **Mobile-First Performance**: Offline capability and progressive web app features
+3. **Scalability**: Support 10,000 concurrent map users and 1,000 searches/minute
+4. **Agricultural Intelligence**: Real-time integration with USDA APIs and Snowflake
+5. **Progressive Disclosure**: Tiered data access (anonymous → registered → verified owner)
+6. **Cost Efficiency**: Right-sized resources with intelligent caching strategies
 
 ## 2. Architecture Principles
 
@@ -360,18 +363,18 @@ class SearchService {
 
 ## 4. System Overview
 
-### 3.1 High-Level Architecture
+### 3.1 High-Level Architecture (Property Discovery Focused)
 
 ```mermaid
 graph TB
     subgraph "Client Layer"
-        WebApp[Web Application<br/>Next.js]
-        MobileWeb[Mobile Web]
+        WebApp[Property Discovery Web App<br/>Next.js with MapBox]
+        MobileWeb[Mobile Web<br/>Offline Capable PWA]
         PartnerAPI[Partner APIs]
     end
 
     subgraph "Edge Layer"
-        CloudFront[AWS CloudFront<br/>CDN & Static Assets]
+        CloudFront[AWS CloudFront<br/>CDN & Map Tiles Cache]
     end
 
     subgraph "API Layer"
@@ -381,18 +384,23 @@ graph TB
 
     subgraph "EKS Cluster"
         subgraph "Gateway Services"
-            Auth0Adapter[Auth0 Adapter Service<br/>Token Validation & Permission Checks]
+            Auth0Adapter[Auth0 Adapter Service<br/>Token Validation & Progressive Disclosure]
+        end
+        
+        subgraph "Property Discovery Services (Priority)"
+            PropertySvc[Property Discovery<br/>Service]
+            SearchSvc[Property Search<br/>Service]
+            GeocodingSvc[Geocoding<br/>Service]
+            ClaimingSvc[Property Claiming<br/>Service]
         end
         
         subgraph "Core Services"
             AccountSvc[Account<br/>Service]
-            PropertySvc[Property<br/>Service]
             LeaseSvc[Lease<br/>Service]
             Section180Svc[Section 180<br/>Service]
         end
         
         subgraph "Supporting Services"
-            SearchSvc[Search<br/>Service]
             AnalyticsSvc[Analytics<br/>Service]
             DocSvc[Document<br/>Service]
             NotifSvc[Notification<br/>Service]
@@ -411,7 +419,13 @@ graph TB
         OpenSearch[(OpenSearch)]
         S3[(S3 / Glacier)]
         MSK[Amazon MSK<br/>Kafka]
-        Snowflake[(Snowflake<br/>Analytics)]
+        Snowflake[(Snowflake<br/>Regrid Data)]
+    end
+
+    subgraph "External Services"
+        MapBox[MapBox<br/>Geocoding & Tiles]
+        GoogleMaps[Google Maps<br/>Fallback Geocoding]
+        USDA[USDA APIs<br/>Agricultural Data]
     end
 
     WebApp --> CloudFront
@@ -422,28 +436,30 @@ graph TB
     AWSAPIGW --> ALB
     ALB --> Auth0Adapter
     
-    Auth0Adapter --> AccountSvc
     Auth0Adapter --> PropertySvc
-    Auth0Adapter --> LeaseSvc
-    Auth0Adapter --> Section180Svc
+    Auth0Adapter --> SearchSvc
+    Auth0Adapter --> GeocodingSvc
+    Auth0Adapter --> ClaimingSvc
+    Auth0Adapter --> AccountSvc
     
-    AccountSvc --> RDS
     PropertySvc --> RDS
-    LeaseSvc --> RDS
-    Section180Svc --> RDS
+    PropertySvc --> Snowflake
+    SearchSvc --> OpenSearch
+    GeocodingSvc --> MapBox
+    GeocodingSvc --> GoogleMaps
+    PropertySvc --> USDA
     
-    AccountSvc --> RedisClient
     PropertySvc --> RedisClient
+    SearchSvc --> RedisClient
     Auth0Adapter --> RedisClient
     
     RedisClient --> ElastiCache
     
-    SearchSvc --> OpenSearch
     DocSvc --> S3
     
-    AccountSvc --> MSK
     PropertySvc --> MSK
-    LeaseSvc --> MSK
+    SearchSvc --> MSK
+    ClaimingSvc --> MSK
     
     MSK --> Snowflake
     AnalyticsSvc --> Snowflake
@@ -487,21 +503,23 @@ sequenceDiagram
     CloudFront-->>Client: Response
 ```
 
-### 3.3 Service Inventory
+### 3.3 Service Inventory (Property Discovery Focused)
 
-| Service | Purpose | Technology | Database |
-|---------|---------|------------|----------|
-| Auth0 Adapter | Auth validation, permissions | Node.js/Express | Redis only |
-| Account Service | User management, profiles | Node.js/Express | RDS PostgreSQL |
-| Property Service | Property CRUD, management | Node.js/Express | RDS PostgreSQL |
-| Lease Service | Lease lifecycle management | Node.js/Express | RDS PostgreSQL |
-| Section 180 Service | Tax program workflow | Node.js/Express | RDS PostgreSQL |
-| Document Service | File storage and management | Node.js/Express | S3 + RDS |
-| Notification Service | Email, SMS, push notifications | Node.js/Express | RDS PostgreSQL |
-| Search Service | Full-text search capabilities | Node.js/Express | OpenSearch |
-| Analytics Service | Event processing, reporting | Node.js/Express | RDS + Snowflake |
-| Workflow Service | Business process orchestration | Node.js/Express | RDS PostgreSQL |
-| BFF Service | Backend for Frontend | Node.js/Express | Redis only |
+| Service | Purpose | Technology | Database | Priority |
+|---------|---------|------------|----------|----------|
+| Auth0 Adapter | Auth validation, progressive disclosure | Node.js/Express | Redis only | P0 |
+| Property Discovery Service | Property search, profiles, intelligence | Node.js/Express | RDS + Snowflake | P0 |
+| Property Search Service | Rural address geocoding, filtering | Node.js/Express | OpenSearch + Redis | P0 |
+| Geocoding Service | MapBox + Google Maps integration | Node.js/Express | Redis only | P0 |
+| Property Claiming Service | Ownership verification workflow | Node.js/Express | RDS PostgreSQL | P0 |
+| Account Service | User management, profiles | Node.js/Express | RDS PostgreSQL | P1 |
+| Document Service | File storage, verification docs | Node.js/Express | S3 + RDS | P1 |
+| Notification Service | Email, SMS, push notifications | Node.js/Express | RDS PostgreSQL | P1 |
+| Analytics Service | Property discovery metrics | Node.js/Express | RDS + Snowflake | P1 |
+| Lease Service | Lease lifecycle management | Node.js/Express | RDS PostgreSQL | P2 |
+| Section 180 Service | Tax program workflow | Node.js/Express | RDS PostgreSQL | P2 |
+| Workflow Service | Business process orchestration | Node.js/Express | RDS PostgreSQL | P2 |
+| BFF Service | Backend for Frontend | Node.js/Express | Redis only | P2 |
 
 ## 4. AWS Infrastructure Architecture
 
@@ -705,32 +723,136 @@ Dependencies:
   - Event Bus
 ```
 
-#### 5.2.2 Property Service
+#### 5.2.2 Property Discovery Service
 ```yaml
-Service: Property Service
+Service: Property Discovery Service
 Responsibilities:
-  - Property CRUD operations
-  - Parcel management
-  - Document association
-  - Location services
+  - Property search and discovery
+  - Property profile pages with progressive disclosure
+  - Agricultural intelligence integration (USDA APIs)
+  - Property boundary visualization from Regrid/Snowflake
+  - Property comparison and analytics
+  - Integration with claiming workflow
   
 API Endpoints:
-  POST   /api/v1/properties
-  GET    /api/v1/properties
-  GET    /api/v1/properties/{id}
-  PUT    /api/v1/properties/{id}
-  DELETE /api/v1/properties/{id}
-  POST   /api/v1/properties/{id}/parcels
+  GET    /api/v1/properties/search          # Property search with filters
+  GET    /api/v1/properties/{id}            # Property profile with disclosure tiers
+  GET    /api/v1/properties/{id}/intelligence # Agricultural data (soil, crops, etc.)
+  GET    /api/v1/properties/{id}/boundaries  # GeoJSON boundaries from Regrid
+  GET    /api/v1/properties/compare          # Property comparison
+  POST   /api/v1/properties/{id}/save        # Save property for user
+  GET    /api/v1/properties/recommendations  # Personalized recommendations
   
 Events Published:
-  - property.created
-  - property.updated
-  - property.deleted
-  - parcel.added
+  - property.viewed
+  - property.saved
+  - property.compared
+  - property.intelligence.accessed
+  - property.claim.initiated
   
 Dependencies:
+  - Snowflake (Regrid data)
+  - USDA APIs (agricultural intelligence)
+  - Geocoding Service
+  - Property Claiming Service
   - Document Service
   - Search Service
+  - Event Bus
+```
+
+#### 5.2.3 Property Search Service
+```yaml
+Service: Property Search Service
+Responsibilities:
+  - Rural address geocoding (MapBox + Google fallback)
+  - Property indexing and search optimization
+  - Advanced filtering (acreage, soil quality, location)
+  - Search result ranking and relevance
+  - Saved searches and alerts
+  
+API Endpoints:
+  GET    /api/v1/search/properties           # Property search with filters
+  POST   /api/v1/search/geocode              # Address to coordinates
+  GET    /api/v1/search/suggestions          # Search autocomplete
+  POST   /api/v1/search/saved                # Save search criteria
+  GET    /api/v1/search/saved                # Get saved searches
+  GET    /api/v1/search/nearby               # Properties near location
+  
+Events Published:
+  - search.performed
+  - search.saved
+  - geocoding.requested
+  - search.results.clicked
+  
+Dependencies:
+  - OpenSearch (property index)
+  - Geocoding Service
+  - Property Discovery Service
+  - Event Bus
+```
+
+#### 5.2.4 Geocoding Service
+```yaml
+Service: Geocoding Service
+Responsibilities:
+  - Hybrid geocoding (MapBox primary, Google fallback)
+  - Rural address handling (RR, FM roads, coordinates)
+  - Parcel ID and PLSS grid system support
+  - Geocoding result caching and optimization
+  - Location-based property discovery
+  
+API Endpoints:
+  POST   /api/v1/geocoding/address           # Address to coordinates
+  POST   /api/v1/geocoding/coordinates       # Coordinates to address
+  POST   /api/v1/geocoding/parcel            # Parcel ID lookup
+  POST   /api/v1/geocoding/plss              # Section/Township/Range
+  GET    /api/v1/geocoding/suggestions       # Address autocomplete
+  
+Events Published:
+  - geocoding.success
+  - geocoding.fallback.used
+  - geocoding.failed
+  
+Dependencies:
+  - MapBox Geocoding API
+  - Google Places API
+  - Redis (caching)
+  - Event Bus
+```
+
+#### 5.2.5 Property Claiming Service
+```yaml
+Service: Property Claiming Service
+Responsibilities:
+  - Multi-step property claiming workflow
+  - Identity and ownership verification
+  - Document upload and validation
+  - Verification status tracking
+  - Integration with property discovery
+  
+API Endpoints:
+  POST   /api/v1/claims/initiate             # Start claiming process
+  GET    /api/v1/claims/{id}                 # Get claim status
+  PUT    /api/v1/claims/{id}/identity        # Submit identity verification
+  PUT    /api/v1/claims/{id}/ownership       # Submit ownership documents
+  PUT    /api/v1/claims/{id}/documents       # Upload verification documents
+  POST   /api/v1/claims/{id}/submit          # Submit for review
+  GET    /api/v1/claims/user/{userId}        # Get user's claims
+  
+Events Published:
+  - claim.initiated
+  - claim.identity.submitted
+  - claim.ownership.submitted
+  - claim.documents.uploaded
+  - claim.submitted
+  - claim.approved
+  - claim.rejected
+  
+Dependencies:
+  - Property Discovery Service
+  - Document Service
+  - Account Service
+  - Notification Service
   - Event Bus
 ```
 
@@ -1823,29 +1945,33 @@ class LegacyDataMigrator:
 
 ## 15. Implementation Roadmap
 
-### 15.1 Development Timeline Overview
+### 15.1 Development Timeline Overview (Property Discovery Focused)
 
-The Teddy Platform backend development follows a phased approach, starting immediately after frontend Phase 2 completion to enable parallel development and early integration testing.
+The Teddy Platform backend development prioritizes Property Discovery as the first-touch experience, aligning with the Property Discovery PRD requirements and Texas pilot launch strategy.
 
 ```mermaid
 gantt
-    title Teddy Platform Backend Development Timeline
+    title Teddy Platform Backend Development Timeline (Property Discovery Focus)
     dateFormat  YYYY-MM-DD
     section Phase 1: Foundation
     Monorepo Setup             :2025-01-15, 7d
     Shared Packages            :2025-01-22, 7d
     Account Service            :2025-01-29, 14d
     Auth0 Adapter Service      :2025-01-29, 14d
-    section Phase 2: Core Services
-    Property Service           :2025-02-12, 14d
-    Document Service           :2025-02-12, 14d
-    Lease Service              :2025-02-26, 14d
-    Section 180 Service        :2025-03-12, 14d
-    section Phase 3: Advanced Services
-    Search Service             :2025-03-26, 14d
+    section Phase 2: Property Discovery (PRIORITY)
+    Property Discovery Service :2025-02-12, 14d
+    Geocoding Service          :2025-02-12, 14d
+    Property Search Service    :2025-02-26, 14d
+    Property Claiming Service  :2025-03-12, 14d
+    section Phase 3: Supporting Services
+    Document Service           :2025-03-26, 14d
     Analytics Service          :2025-04-09, 14d
-    Workflow Service           :2025-04-09, 14d
+    Notification Service       :2025-04-09, 14d
     BFF Service                :2025-04-23, 14d
+    section Phase 4: Lease Management
+    Lease Service              :2025-05-07, 14d
+    Section 180 Service        :2025-05-21, 14d
+    Workflow Service           :2025-06-04, 14d
 ```
 
 ### 15.2 Phase 1: Foundation Services (Weeks 1-4)
@@ -1857,7 +1983,7 @@ gantt
 - Nx workspace configuration with monorepo structure
 - Migration of existing Next.js frontend to `apps/web/`
 - CI/CD pipeline setup with affected project detection
-- Docker Compose local development environment
+- Docker Compose local development environment with MapBox/Google Maps
 - Infrastructure as Code foundation (Terraform modules)
 
 **Key Activities**:
@@ -1869,54 +1995,72 @@ npx create-nx-workspace@latest teddy-platform --preset=ts
 nx g @nx/next:app web --directory=apps/web
 
 # Setup shared infrastructure
-mkdir -p packages/{shared-types,shared-redis,shared-auth,shared-events}
+mkdir -p packages/{shared-types,shared-redis,shared-auth,shared-events,shared-maps}
 mkdir -p infrastructure/{terraform,kubernetes,docker}
+
+# Add Property Discovery specific dependencies
+npm install mapbox-gl @types/mapbox-gl react-map-gl
+npm install @googlemaps/js-api-loader
+npm install @tanstack/react-query idb
 ```
 
-#### Week 2: Shared Packages Development
-**Objectives**: Create foundational shared libraries
+#### Week 2: Shared Packages Development (Property Discovery Focus)
+**Objectives**: Create foundational shared libraries with property discovery emphasis
 
 **Deliverables**:
-- `shared-types`: Complete TypeScript interfaces for all entities
-- `shared-redis`: Redis client with caching patterns and connection pooling
-- `shared-auth`: Auth0 integration utilities and middleware
-- `shared-events`: Kafka event schemas and producer/consumer patterns
+- `shared-types`: Property, search, and geocoding interfaces
+- `shared-redis`: Redis client with property caching patterns
+- `shared-auth`: Auth0 integration with progressive disclosure
+- `shared-events`: Property discovery event schemas
+- `shared-maps`: MapBox and Google Maps integration utilities
 
 **Key Components**:
 ```typescript
-// shared-types package structure
+// shared-types package structure (Property Discovery focused)
 packages/shared-types/src/
-├── entities/          # User, Property, Lease interfaces
-├── events/           # Event schemas for Kafka
-├── api/              # Request/response types
-└── common/           # Shared enums and utilities
+├── entities/
+│   ├── property.ts        # Property, parcel, boundaries
+│   ├── user.ts           # User with property relationships
+│   ├── search.ts         # Search criteria and results
+│   └── claim.ts          # Property claiming workflow
+├── events/
+│   ├── property-events.ts # Property discovery events
+│   ├── search-events.ts   # Search and geocoding events
+│   └── claim-events.ts    # Claiming workflow events
+├── api/
+│   ├── property-api.ts    # Property discovery API contracts
+│   ├── search-api.ts      # Search API contracts
+│   └── geocoding-api.ts   # Geocoding API contracts
+└── common/
+    ├── enums.ts          # Property types, claim status
+    └── geo-utils.ts      # Geographic utilities
 
-// shared-redis package structure
-packages/shared-redis/src/
-├── client.ts         # Redis cluster connection
-├── cache.ts          # Caching patterns
-├── session.ts        # Session management
-└── auth.ts           # Token caching
+// shared-maps package structure
+packages/shared-maps/src/
+├── mapbox-client.ts      # MapBox integration
+├── google-client.ts      # Google Maps integration
+├── geocoding.ts          # Hybrid geocoding service
+└── property-layers.ts    # Property boundary rendering
 ```
 
-#### Week 3-4: Core Authentication Services
-**Objectives**: Implement user management and authentication gateway
+#### Week 3-4: Core Authentication Services (Progressive Disclosure)
+**Objectives**: Implement user management with property discovery focus
 
 **Account Service Deliverables**:
 - User registration and profile management
-- Role-based access control (Owner, Manager, Viewer)
-- Team member invitation workflow
+- Property relationship tracking (saved, claimed, viewed)
+- Progressive disclosure permission system
 - PostgreSQL database schema and migrations
 - Event publishing for user lifecycle
 
 **Auth0 Adapter Service Deliverables**:
 - JWT token validation and caching
-- BirdDog-specific permission checking
-- Request routing and user context enrichment
+- Progressive disclosure enforcement (anonymous → registered → verified)
+- Property access control and data filtering
 - Integration with shared Redis package
-- Audit logging for authentication events
+- Audit logging for property access events
 
-**Database Schema**:
+**Database Schema (Property Discovery Focus)**:
 ```sql
 -- Account Service Database
 CREATE DATABASE account_service;
@@ -1927,99 +2071,76 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     profile JSONB NOT NULL,
     roles TEXT[] NOT NULL DEFAULT '{}',
+    property_access_level VARCHAR(20) DEFAULT 'anonymous', -- anonymous, registered, verified
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE team_memberships (
+CREATE TABLE user_property_relationships (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id),
-    account_id UUID NOT NULL,
-    role VARCHAR(50) NOT NULL,
-    invited_by UUID REFERENCES users(id),
+    property_id UUID NOT NULL,
+    relationship_type VARCHAR(20) NOT NULL, -- saved, claimed, verified_owner
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE property_access_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id),
+    property_id UUID NOT NULL,
+    access_type VARCHAR(50) NOT NULL, -- view, intelligence, comparison
+    data_tier VARCHAR(20) NOT NULL, -- anonymous, registered, verified
     created_at TIMESTAMP DEFAULT NOW()
 );
 ```
 
-### 15.3 Phase 2: Core Business Services (Weeks 5-8)
+### 15.3 Phase 2: Property Discovery Services (Weeks 5-8) - PRIORITY
 
-#### Week 5-6: Property & Document Services
-**Objectives**: Enable property management and file storage
+#### Week 5-6: Property Discovery & Geocoding Services
+**Objectives**: Enable core property discovery functionality
 
-**Property Service Deliverables**:
-- Property CRUD operations with validation
-- Parcel management with GIS coordinates
-- Property search and filtering capabilities
-- Integration with Document Service for file associations
-- Event publishing for property lifecycle
+**Property Discovery Service Deliverables**:
+- Property search with Texas pilot counties focus
+- Property profile pages with progressive disclosure tiers
+- Snowflake integration for Regrid property data
+- USDA API integration for agricultural intelligence
+- Property boundary visualization and mapping
+- Property comparison and analytics features
+- Integration with claiming workflow
 
-**Document Service Deliverables**:
-- S3 integration for secure file storage
-- File metadata management in PostgreSQL
-- Upload/download API with presigned URLs
-- Image processing pipeline for property photos
-- Document versioning and access control
+**Geocoding Service Deliverables**:
+- Hybrid geocoding (MapBox primary, Google fallback)
+- Rural address handling (RR, FM roads, coordinates, parcel ID)
+- PLSS grid system support (Section/Township/Range)
+- Geocoding result caching and optimization
+- Location-based property discovery
 
 **API Endpoints**:
 ```typescript
-// Property Service APIs
-POST   /api/v1/properties              # Create property
-GET    /api/v1/properties              # List properties
-GET    /api/v1/properties/{id}         # Get property details
-PUT    /api/v1/properties/{id}         # Update property
-DELETE /api/v1/properties/{id}         # Delete property
-POST   /api/v1/properties/{id}/parcels # Add parcel
+// Property Discovery Service APIs
+GET    /api/v1/properties/search          # Property search with filters
+GET    /api/v1/properties/{id}            # Property profile with disclosure tiers
+GET    /api/v1/properties/{id}/intelligence # Agricultural data (soil, crops, etc.)
+GET    /api/v1/properties/{id}/boundaries  # GeoJSON boundaries from Regrid
+GET    /api/v1/properties/compare          # Property comparison
+POST   /api/v1/properties/{id}/save        # Save property for user
+GET    /api/v1/properties/recommendations  # Personalized recommendations
 
-// Document Service APIs
-POST   /api/v1/documents/upload        # Upload file
-GET    /api/v1/documents/{id}          # Get file metadata
-GET    /api/v1/documents/{id}/download # Download file
-DELETE /api/v1/documents/{id}          # Delete file
+// Geocoding Service APIs
+POST   /api/v1/geocoding/address           # Address to coordinates
+POST   /api/v1/geocoding/coordinates       # Coordinates to address
+POST   /api/v1/geocoding/parcel            # Parcel ID lookup
+POST   /api/v1/geocoding/plss              # Section/Township/Range
+GET    /api/v1/geocoding/suggestions       # Address autocomplete
 ```
 
-#### Week 7-8: Lease & Section 180 Services
-**Objectives**: Implement core business workflows
-
-**Lease Service Deliverables**:
-- Lease creation and configuration workflow
-- Application management and farmer matching
-- Agreement generation and digital signing
-- Payment tracking and lease monitoring
-- Integration with Property Service for land designation
-
-**Section 180 Service Deliverables**:
-- Tax program enrollment workflow
-- Process tracking with status updates
-- Soil sampling coordination
-- Report generation and delivery
-- Integration with external lab services
-
-**Event-Driven Integration**:
+**Data Integration**:
 ```typescript
-// Cross-service communication via events
-class PropertyService {
-  async createProperty(data: CreatePropertyDto): Promise<Property> {
-    const property = await this.repository.create(data);
-    
-    // Notify other services
-    await this.eventBus.publish('property.events', {
-      eventType: 'property.created',
-      data: property,
-      userId: data.userId
-    });
-    
-    return property;
-  }
-}
-
-class LeaseService {
-  @EventHandler('property.created')
-  async handlePropertyCreated(event: PropertyCreatedEvent): Promise<void> {
-    // Initialize lease settings for new property
-    await this.initializeLeaseSettings(event.data);
-  }
-}
-```
+// Snowflake integration for Regrid data
+class PropertyDiscoveryService {
+  async getPropertyBoundaries(propertyId: string): Promise<GeoJSON> {
+    const query = `
+      SELECT boundary_geojson, acre
 
 ### 15.4 Phase 3: Advanced Services (Weeks 9-12)
 
