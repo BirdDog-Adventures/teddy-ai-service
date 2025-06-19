@@ -1,0 +1,12 @@
+[4m[34mapps/property-service/src/middleware/logger.middleware.ts:23:3[39m[24m - [31m[1merror[22m[39m [90mTS2322[39m: Type '(chunk?: any, encoding?: any) => void' is not assignable to type '{ (cb?: () => void): Response<any, Record<string, any>>; (chunk: any, cb?: () => void): Response<any, Record<string, any>>; (chunk: any, encoding: BufferEncoding, cb?: () => void): Response<...>; }'.
+  Type 'void' is not assignable to type 'Response<any, Record<string, any>>'.
+
+[0m [90m 21 | [39m  [90m// Override res.end to log response[39m[0m
+[0m [90m 22 | [39m  [36mconst[39m originalEnd [33m=[39m res[33m.[39mend[33m;[39m[0m
+[0m[31m[1m>[22m[39m[90m 23 | [39m  res[33m.[39mend [33m=[39m [36mfunction[39m(chunk[33m?[39m[33m:[39m any[33m,[39m encoding[33m?[39m[33m:[39m any) {[0m
+[0m [90m    | [39m  [31m[1m^[22m[39m[0m
+[0m [90m 24 | [39m    [36mconst[39m duration [33m=[39m [33mDate[39m[33m.[39mnow() [33m-[39m startTime[33m;[39m[0m
+[0m [90m 25 | [39m    [0m
+[0m [90m 26 | [39m    console[33m.[39mlog([32m`[RESPONSE] ${req.method} ${req.path}`[39m[33m,[39m {[0m
+
+Found 1 error.

@@ -1,0 +1,32 @@
+FROM node:18-alpine
+
+WORKDIR /usr/src/app
+
+# Copy package.json, package-lock.json, and .npmrc
+COPY package*.json .npmrc ./
+
+# Install dependencies (NPM_TOKEN will be passed from docker-compose.yml or shell environment)
+ARG NPM_TOKEN
+# Add a cache-busting argument (optional, but ensures this step runs)
+ARG CACHEBUST=1
+# If NPM_TOKEN is provided, remove .npmrc before install to avoid storing token in the layer.
+# npm install will use the token from the environment variable if needed.
+# If NPM_TOKEN is provided, npm install will use the token from the environment variable
+# based on the .npmrc configuration (//npm.pkg.github.com/:_authToken=${NPM_TOKEN}).
+# We keep .npmrc to ensure the correct registry is used for the scope.
+RUN if [ -z "$NPM_TOKEN" ]; then \
+      echo "Warning: NPM_TOKEN not provided. Ensure .npmrc is configured correctly or set NPM_TOKEN."; \
+    fi && \
+    npm install --verbose
+
+# Copy source code
+COPY . .
+
+# Expose the port the app runs on
+EXPOSE 3000
+
+# Generate credentials file if not exists
+RUN npm run generate-credentials
+
+# Command to run the app
+CMD ["npm", "run", "dev"]

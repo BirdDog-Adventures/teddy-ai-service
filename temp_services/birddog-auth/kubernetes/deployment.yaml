@@ -1,0 +1,237 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth0-adapter
+  namespace: birddog-authentication
+  labels:
+    app: auth0-adapter
+    env: dev  # Change to staging/prod accordingly
+spec:
+  replicas: 2  # Adjust based on environment
+  selector:
+    matchLabels:
+      app: auth0-adapter
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: auth0-adapter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: auth0-adapter
+        image: gcr.io/bd-dev-420020/auth0-adapter:v1.0.0  # Update with your image
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: auth0-adapter-config
+              key: NODE_ENV
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: auth0-adapter-config
+              key: PORT
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: auth0-adapter-config
+              key: LOG_LEVEL
+        - name: ALLOWED_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: auth0-adapter-config
+              key: ALLOWED_ORIGINS
+        - name: AUTH0_DOMAIN
+          valueFrom:
+            secretKeyRef:
+              name: auth0-adapter-secrets
+              key: AUTH0_DOMAIN
+        - name: AUTH0_AUDIENCE
+          valueFrom:
+            secretKeyRef:
+              name: auth0-adapter-secrets
+              key: AUTH0_AUDIENCE
+        - name: AUTH0_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: auth0-adapter-secrets
+              key: AUTH0_CLIENT_ID
+        - name: AUTH0_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: auth0-adapter-secrets
+              key: AUTH0_CLIENT_SECRET
+        - name: REDIS_HOST
+          value: "auth0-redis" # Revert: Must match K8s service name
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: username
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: password
+        - name: REDIS_TLS
+          valueFrom:
+            configMapKeyRef:
+              name: auth0-adapter-config
+              key: REDIS_TLS
+        - name: REDIS_POOL_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: auth0-adapter-config
+              key: REDIS_POOL_SIZE
+        volumeMounts:
+        - name: credentials-volume
+          mountPath: /app/config
+          readOnly: true
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 2
+          successThreshold: 1
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 3
+      volumes:
+      - name: credentials-volume
+        secret:
+          secretName: auth-adapter-credentials
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - auth0-adapter
+              topologyKey: "kubernetes.io/hostname"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth0-redis
+  namespace: birddog-authentication
+  labels:
+    app: auth0-redis
+    env: dev  # Change to staging/prod accordingly
+spec:
+  replicas: 1  # Single replica for dev, consider multiple for prod
+  selector:
+    matchLabels:
+      app: auth0-redis
+  template:
+    metadata:
+      labels:
+        app: auth0-redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:6.2-alpine
+        command:
+        - "sh"
+        - "-c"
+        - |
+          redis-server --requirepass ${REDIS_PASSWORD} --user ${REDIS_USERNAME} on >${REDIS_PASSWORD} ~* +@all
+        ports:
+        - containerPort: 6379
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: password
+        - name: REDIS_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: username
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - redis-cli -a $REDIS_PASSWORD ping | grep PONG
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - redis-cli -a $REDIS_PASSWORD ping | grep PONG
+          initialDelaySeconds: 15
+          periodSeconds: 20
+      volumes:
+      - name: redis-data
+        emptyDir: {}  # For development. Use PVC for production
+---
+# Create Kubernetes Secrets for Redis Credentials
+apiVersion: v1
+kind: Secret
+metadata:
+  name: redis-credentials
+  namespace: birddog-authentication
+type: Opaque
+data:
+  username: cmVkaXN1c2Vy  # base64 encoded "redisuser"
+  password: c2VjdXJlLXBhc3N3b3JkLWhlcmU=  # base64 encoded "secure-password-here"
+
+---
+# Create Kubernetes Secret for auth-adapter credentials file
+apiVersion: v1
+kind: Secret
+metadata:
+  name: auth-adapter-credentials
+  namespace: birddog-authentication
+type: Opaque
+data:
+  # This would be created and managed by a secrets management system in production
+  # Ideally handled by GitOps or similar with proper RBAC
+  development-credentials.json: ewogICJyZWRpcyI6IHsKICAgICJ1c2VybmFtZSI6ICJyZWRpc3VzZXIiLAogICAgInBhc3N3b3JkIjogInNlY3VyZS1wYXNzd29yZC1oZXJlIiwKICAgICJ0bHMiOiBmYWxzZQogIH0sCiAgImF1dGgwIjogewogICAgImNsaWVudElkIjogImV4YW1wbGUtY2xpZW50LWlkIiwKICAgICJjbGllbnRTZWNyZXQiOiAiZXhhbXBsZS1jbGllbnQtc2VjcmV0IgogIH0KfQ==  # base64 encoded credentials.json

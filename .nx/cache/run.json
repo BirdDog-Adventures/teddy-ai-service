@@ -1,0 +1,9 @@
+{
+  "run": {
+    "command": "nx run-many --target=dev --all --parallel",
+    "startTime": "2025-06-19T20:27:53.520Z",
+    "endTime": "2025-06-19T20:27:55.736Z",
+    "inner": false
+  },
+  "tasks": []
+}
