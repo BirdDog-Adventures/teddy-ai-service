@@ -146,35 +146,38 @@ export const teddyTheme = createTheme(baseTheme, {
 });
 
 // Dark theme variant for future use
-export const teddyDarkTheme = createTheme({
-  ...baseTheme,
-  palette: {
-    ...baseTheme.palette,
-    mode: 'dark',
-    primary: {
-      main: '#FF6B33', // Lighter orange for dark backgrounds
-      dark: '#E63900',
-      light: '#FF8A5C',
-      contrastText: birdDogTokens.colors.white,
+export const teddyDarkTheme = createTheme(
+  {
+    ...baseTheme,
+    palette: {
+      ...baseTheme.palette,
+      mode: 'dark',
+      primary: {
+        main: '#FF6B33', // Lighter orange for dark backgrounds
+        dark: '#E63900',
+        light: '#FF8A5C',
+        contrastText: birdDogTokens.colors.white,
+      },
+      background: {
+        default: '#121212',
+        paper: '#1E1E1E',
+      },
+      surface: {
+        main: '#2A2A2A',
+        variant: '#333333',
+      },
+      text: {
+        primary: birdDogTokens.colors.white,
+        secondary: '#B3B3B3',
+        disabled: '#666666',
+      },
+      divider: 'rgba(255, 255, 255, 0.12)',
     },
-    background: {
-      default: '#121212',
-      paper: '#1E1E1E',
-    },
-    surface: {
-      main: '#2A2A2A',
-      variant: '#333333',
-    },
-    text: {
-      primary: birdDogTokens.colors.white,
-      secondary: '#B3B3B3',
-      disabled: '#666666',
-    },
-    divider: 'rgba(255, 255, 255, 0.12)',
   },
-}, {
-  components,
-});
+  {
+    components,
+  }
+);
 
 // Export theme utilities
 export { birdDogTokens };

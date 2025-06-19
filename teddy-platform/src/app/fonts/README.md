@@ -20,6 +20,7 @@ The fonts are configured in `../fonts.ts` and will be automatically loaded by Ne
 ## Fallback
 
 If Obviously fonts are not available, the system will fall back to:
+
 1. system-ui
 2. arial
 

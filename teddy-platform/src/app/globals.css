@@ -1,19 +1,21 @@
 /* BirdDog Theme CSS Variables */
 :root {
   /* Colors */
-  --birddog-hunter-orange: #FF4B00;
-  --birddog-midnight: #00003A;
+  --birddog-hunter-orange: #ff4b00;
+  --birddog-midnight: #00003a;
   --birddog-earth1: #808285;
-  --birddog-earth2: #58595B;
-  --birddog-sand: #F3F3EF;
-  --birddog-white: #FFFFFF;
+  --birddog-earth2: #58595b;
+  --birddog-sand: #f3f3ef;
+  --birddog-white: #ffffff;
   --birddog-black: #000000;
-  --birddog-sun: #FFC400;
-  --birddog-grass: #00C17E;
-  --birddog-water: #41D7EC;
+  --birddog-sun: #ffc400;
+  --birddog-grass: #00c17e;
+  --birddog-water: #41d7ec;
 
   /* Fonts */
-  --font-brand: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-brand:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
   --font-body: var(--font-inter), system-ui, sans-serif;
 
   /* Spacing */
@@ -27,7 +29,7 @@
   /* Shadows */
   --shadow-sm: 0px 1px 3px rgba(0, 0, 58, 0.12);
   --shadow-md: 0px 2px 6px rgba(0, 0, 58, 0.16);
-  --shadow-lg: 0px 4px 12px rgba(0, 0, 58, 0.20);
+  --shadow-lg: 0px 4px 12px rgba(0, 0, 58, 0.2);
   --shadow-xl: 0px 8px 24px rgba(0, 0, 58, 0.24);
 
   /* Breakpoints */
@@ -58,7 +60,7 @@ html {
 body {
   font-family: var(--font-body);
   color: var(--birddog-midnight);
-  background-color: #FAFAFA;
+  background-color: #fafafa;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -162,16 +164,16 @@ img {
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  
+
   a,
   a:visited {
     text-decoration: underline;
   }
-  
+
   img {
     max-width: 100% !important;
   }
-  
+
   @page {
     margin: 0.5in;
   }
@@ -192,7 +194,7 @@ img {
 /* High Contrast Mode */
 @media (prefers-contrast: high) {
   :root {
-    --birddog-hunter-orange: #FF0000;
+    --birddog-hunter-orange: #ff0000;
     --birddog-midnight: #000000;
     --birddog-earth1: #666666;
     --birddog-earth2: #333333;

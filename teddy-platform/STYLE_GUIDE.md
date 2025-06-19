@@ -20,12 +20,14 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 ## Brand Foundation
 
 ### Brand Personality
+
 - **Professional**: Enterprise-grade reliability and trust
 - **Modern**: Clean, contemporary design language
 - **Approachable**: User-friendly and intuitive
 - **Efficient**: Streamlined workflows and clear information hierarchy
 
 ### Design Principles
+
 1. **Clarity First**: Every element serves a purpose
 2. **Consistency**: Unified experience across all touchpoints
 3. **Efficiency**: Minimize cognitive load and clicks
@@ -38,20 +40,20 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 
 ```css
 /* Hunter Orange - Primary Brand Color */
---birddog-hunter-orange: #FF4B00;
---primary-dark: #E63900;
---primary-light: #FF6B33;
+--birddog-hunter-orange: #ff4b00;
+--primary-dark: #e63900;
+--primary-light: #ff6b33;
 
 /* Midnight - Secondary Brand Color */
---birddog-midnight: #00003A;
+--birddog-midnight: #00003a;
 --secondary-dark: #000029;
---secondary-light: #33334B;
+--secondary-light: #33334b;
 
 /* Neutral Colors */
 --birddog-earth1: #808285; /* Medium gray */
---birddog-earth2: #58595B; /* Dark gray */
---birddog-sand: #F3F3EF;   /* Light background */
---birddog-white: #FFFFFF;
+--birddog-earth2: #58595b; /* Dark gray */
+--birddog-sand: #f3f3ef; /* Light background */
+--birddog-white: #ffffff;
 --birddog-black: #000000;
 ```
 
@@ -59,38 +61,42 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 
 ```css
 /* Success/Growth */
---birddog-grass: #00C17E;
+--birddog-grass: #00c17e;
 
 /* Warning/Attention */
---birddog-sun: #FFC400;
+--birddog-sun: #ffc400;
 
 /* Information */
---birddog-water: #41D7EC;
+--birddog-water: #41d7ec;
 
 /* Error */
---error-main: #F44336;
+--error-main: #f44336;
 ```
 
 ### Usage Guidelines
 
 **Hunter Orange (#FF4B00)**
+
 - Primary actions (buttons, links)
 - Key interactive elements
 - Brand moments and highlights
 - Never use for large background areas
 
 **Midnight (#00003A)**
+
 - Primary text color
 - Navigation elements
 - Headers and important content
 - High-contrast backgrounds
 
 **Earth Tones**
+
 - Secondary text and descriptions
 - Subtle borders and dividers
 - Disabled states
 
 **Sand (#F3F3EF)**
+
 - Page backgrounds
 - Card backgrounds
 - Subtle section dividers
@@ -109,19 +115,19 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 
 ### Type Scale
 
-| Element | Font | Weight | Size | Line Height | Usage |
-|---------|------|--------|------|-------------|-------|
-| H1 | Obviously | 700 | 40px (32px mobile) | 1.2 | Page titles |
-| H2 | Obviously | 600 | 32px (28px mobile) | 1.25 | Section headers |
-| H3 | Obviously | 600 | 24px (20px mobile) | 1.3 | Subsection headers |
-| H4 | Obviously | 600 | 20px | 1.4 | Card titles |
-| H5 | Obviously | 600 | 18px | 1.4 | Component headers |
-| H6 | Obviously | 600 | 16px | 1.5 | Small headers |
-| Body 1 | Inter | 400 | 16px | 1.5 | Primary body text |
-| Body 2 | Inter | 400 | 14px | 1.43 | Secondary text |
-| Button | Inter | 600 | 14px | 1.75 | Button labels |
-| Caption | Inter | 400 | 12px | 1.66 | Helper text |
-| Overline | Inter | 600 | 12px | 2.66 | Labels, categories |
+| Element  | Font      | Weight | Size               | Line Height | Usage              |
+| -------- | --------- | ------ | ------------------ | ----------- | ------------------ |
+| H1       | Obviously | 700    | 40px (32px mobile) | 1.2         | Page titles        |
+| H2       | Obviously | 600    | 32px (28px mobile) | 1.25        | Section headers    |
+| H3       | Obviously | 600    | 24px (20px mobile) | 1.3         | Subsection headers |
+| H4       | Obviously | 600    | 20px               | 1.4         | Card titles        |
+| H5       | Obviously | 600    | 18px               | 1.4         | Component headers  |
+| H6       | Obviously | 600    | 16px               | 1.5         | Small headers      |
+| Body 1   | Inter     | 400    | 16px               | 1.5         | Primary body text  |
+| Body 2   | Inter     | 400    | 14px               | 1.43        | Secondary text     |
+| Button   | Inter     | 600    | 14px               | 1.75        | Button labels      |
+| Caption  | Inter     | 400    | 12px               | 1.66        | Helper text        |
+| Overline | Inter     | 600    | 12px               | 2.66        | Labels, categories |
 
 ### Typography Best Practices
 
@@ -135,32 +141,38 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 ### Buttons
 
 #### Primary Button
+
 ```tsx
 <Button variant="contained" color="primary" size="large">
   Get Started
 </Button>
 ```
+
 - Hunter Orange background
 - White text
 - Subtle hover elevation
 - Minimum 44px height for accessibility
 
 #### Secondary Button
+
 ```tsx
 <Button variant="outlined" color="primary" size="large">
   Learn More
 </Button>
 ```
+
 - Hunter Orange border and text
 - Transparent background
 - Hover background tint
 
 #### Text Button
+
 ```tsx
 <Button variant="text" color="primary">
   Cancel
 </Button>
 ```
+
 - Hunter Orange text
 - No background or border
 - Subtle hover background
@@ -168,18 +180,19 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 ### Cards
 
 #### Property Card
+
 ```tsx
 <Card sx={{ borderRadius: 3, transition: 'all 0.2s ease-in-out' }}>
-  <CardContent>
-    {/* Card content */}
-  </CardContent>
+  <CardContent>{/* Card content */}</CardContent>
 </Card>
 ```
+
 - 12px border radius
 - Subtle shadow with hover elevation
 - 1px border for definition
 
 #### Metric Card
+
 ```tsx
 <Card variant="outlined">
   <CardContent sx={{ textAlign: 'center' }}>
@@ -196,19 +209,17 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 ### Form Components
 
 #### Text Field
+
 ```tsx
-<TextField
-  label="Property Name"
-  variant="outlined"
-  fullWidth
-  sx={{ mb: 2 }}
-/>
+<TextField label="Property Name" variant="outlined" fullWidth sx={{ mb: 2 }} />
 ```
+
 - 8px border radius
 - Hunter Orange focus state
 - Clear error states
 
 #### Select Dropdown
+
 ```tsx
 <FormControl fullWidth>
   <InputLabel>Property Type</InputLabel>
@@ -222,6 +233,7 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 ### Status Indicators
 
 #### Chips
+
 ```tsx
 <Chip label="Active" color="success" size="small" />
 <Chip label="Pending" color="warning" size="small" />
@@ -229,10 +241,9 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 ```
 
 #### Alerts
+
 ```tsx
-<Alert severity="success">
-  Property successfully created!
-</Alert>
+<Alert severity="success">Property successfully created!</Alert>
 ```
 
 ## Layout & Spacing
@@ -242,11 +253,13 @@ This comprehensive style guide defines the design system for the Teddy Platform,
 Use CSS Grid for complex layouts:
 
 ```tsx
-<Box sx={{
-  display: 'grid',
-  gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-  gap: 3
-}}>
+<Box
+  sx={{
+    display: 'grid',
+    gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+    gap: 3,
+  }}
+>
   {/* Grid items */}
 </Box>
 ```
@@ -256,11 +269,11 @@ Use CSS Grid for complex layouts:
 Based on 8px unit system:
 
 ```css
---spacing-xs: 4px;   /* 0.5 units */
---spacing-sm: 8px;   /* 1 unit */
---spacing-md: 16px;  /* 2 units */
---spacing-lg: 24px;  /* 3 units */
---spacing-xl: 32px;  /* 4 units */
+--spacing-xs: 4px; /* 0.5 units */
+--spacing-sm: 8px; /* 1 unit */
+--spacing-md: 16px; /* 2 units */
+--spacing-lg: 24px; /* 3 units */
+--spacing-xl: 32px; /* 4 units */
 --spacing-xxl: 48px; /* 6 units */
 ```
 
@@ -302,13 +315,15 @@ import { Home, Agriculture, TrendingUp } from '@mui/icons-material';
 ```
 
 ### Icon Colors
+
 - Primary actions: Hunter Orange
 - Secondary actions: Midnight
 - Disabled states: Earth1
 
 ### Image Guidelines
 
-1. **Aspect Ratios**: 
+1. **Aspect Ratios**:
+
    - Property photos: 16:9 or 4:3
    - Profile images: 1:1 (square)
    - Hero images: 21:9 (ultrawide)
@@ -378,16 +393,19 @@ Standard transition timing: `0.2s ease-in-out`
 ### Responsive Patterns
 
 #### Navigation
+
 - Mobile: Hamburger menu with drawer
 - Tablet: Collapsed navigation with icons
 - Desktop: Full navigation with labels
 
 #### Cards
+
 - Mobile: Single column, full width
 - Tablet: 2 columns with gap
 - Desktop: 3+ columns with larger gaps
 
 #### Typography
+
 - Mobile: Smaller font sizes, tighter spacing
 - Desktop: Larger font sizes, more generous spacing
 
@@ -396,6 +414,7 @@ Standard transition timing: `0.2s ease-in-out`
 ### Color Contrast
 
 All text must meet WCAG 2.1 AA standards:
+
 - Normal text: 4.5:1 contrast ratio
 - Large text (18px+): 3:1 contrast ratio
 - UI components: 3:1 contrast ratio
@@ -440,12 +459,12 @@ Define theme variables in `:root`:
 ```css
 :root {
   /* Colors */
-  --birddog-hunter-orange: #FF4B00;
-  --birddog-midnight: #00003A;
-  
+  --birddog-hunter-orange: #ff4b00;
+  --birddog-midnight: #00003a;
+
   /* Spacing */
   --spacing-md: 16px;
-  
+
   /* Shadows */
   --shadow-sm: 0px 1px 3px rgba(0, 0, 58, 0.12);
 }
@@ -542,4 +561,4 @@ src/
 
 ---
 
-*This style guide is a living document that evolves with the Teddy Platform. For questions or suggestions, contact the design system team.*
+_This style guide is a living document that evolves with the Teddy Platform. For questions or suggestions, contact the design system team._

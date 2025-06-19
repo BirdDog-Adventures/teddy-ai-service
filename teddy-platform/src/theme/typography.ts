@@ -3,7 +3,7 @@ import { birdDogTokens } from './tokens';
 
 export const typography: ThemeOptions['typography'] = {
   fontFamily: birdDogTokens.fonts.body,
-  
+
   // Headlines - Obviously (Brand Font)
   h1: {
     fontFamily: birdDogTokens.fonts.brand,
@@ -52,7 +52,7 @@ export const typography: ThemeOptions['typography'] = {
     fontSize: '1rem', // 16px
     lineHeight: 1.5,
   },
-  
+
   // Body Text - Inter
   body1: {
     fontFamily: birdDogTokens.fonts.body,
@@ -66,7 +66,7 @@ export const typography: ThemeOptions['typography'] = {
     fontSize: '0.875rem', // 14px
     lineHeight: 1.43,
   },
-  
+
   // UI Elements
   button: {
     fontFamily: birdDogTokens.fonts.body,
