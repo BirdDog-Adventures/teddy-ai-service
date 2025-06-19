@@ -1,0 +1,53 @@
+{
+  "name": "BirdDog Auth - Local",
+  "values": [
+    {
+      "key": "auth0_domain",
+      "value": "birddog-dev.us.auth0.com",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "auth0_audience",
+      "value": "https://auth-dev.birddogit.com",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "api_url",
+      "value": "http://localhost:8080",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "client_id",
+      "value": "YOUR_AUTH0_CLIENT_ID",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "client_secret",
+      "value": "YOUR_AUTH0_CLIENT_SECRET",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "id_token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ]
+}
