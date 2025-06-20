@@ -1,12 +1,24 @@
-# Teddy Platform - AI Prompt Guide for UI/UX Generation
+# Teddy Platform - AI Prompt Guide for Vercel Full-Stack Development
 
 ## Overview
 
-This guide provides comprehensive prompts for generating high-fidelity UI/UX components using Material-UI 7+ with React/Next.js. Each prompt is optimized for use with Claude (Sonnet) in Cline via VSCode.
+This guide provides comprehensive prompts for generating high-fidelity UI/UX components and Vercel full-stack features using Material-UI 7+ with Next.js 15. Each prompt is optimized for use with Claude (Sonnet) in Cline via VSCode and reflects the updated Vercel-first architecture with micro-frontend capabilities.
+
+## Updated Architecture Context
+
+The Teddy Platform now uses:
+
+- **Vercel Full-Stack**: Next.js 15 with API routes and Edge Functions
+- **Serverless Database**: Neon PostgreSQL or Supabase
+- **File Storage**: Vercel Blob Storage
+- **Deployment**: Git-based with automatic preview environments
+- **Micro-Frontend Ready**: Progressive extraction strategy for scale
+- **Cost Optimization**: 77% cost reduction vs traditional cloud infrastructure
 
 ## Prompt Structure Template
 
 Each prompt follows this structure:
+
 1. **Context**: Platform context and user persona
 2. **Component**: Specific component/page to generate
 3. **Requirements**: Functional and design requirements
@@ -21,16 +33,18 @@ Each prompt follows this structure:
 
 ### 1.1 Landing Page with Hero Map
 
-```markdown
+````markdown
 Create a high-fidelity landing page for Teddy's property discovery feature using Material-UI 7+ and Next.js 15 with a full-screen interactive map as the hero section.
 
 Context:
+
 - First-touch experience for agricultural landowners
 - Focus on Texas pilot counties initially (5 counties with Regrid data)
 - Must convert anonymous browsers to registered users
 - Mobile-first design for rural users
 
 Component Requirements:
+
 - Full-screen MapBox map as hero background
 - Floating search bar with address autocomplete
 - Sample property cards overlaying the map
@@ -39,6 +53,7 @@ Component Requirements:
 - Progressive disclosure of property data
 
 Material-UI Components:
+
 - Paper with elevation={3} for floating search bar
 - Autocomplete with custom rendering for address suggestions
 - Fab for current location button
@@ -47,6 +62,7 @@ Material-UI Components:
 - useMediaQuery for responsive behavior
 
 MapBox Integration:
+
 ```typescript
 // Initialize MapBox with satellite imagery
 const map = new mapboxgl.Map({
@@ -55,29 +71,31 @@ const map = new mapboxgl.Map({
   center: [-97.7431, 30.2672], // Austin, TX
   zoom: 7,
   pitch: 0,
-  bearing: 0
+  bearing: 0,
 });
 
 // Add property boundaries from Snowflake
 map.on('load', () => {
   map.addSource('properties', {
     type: 'geojson',
-    data: propertyBoundaries
+    data: propertyBoundaries,
   });
-  
+
   map.addLayer({
     id: 'property-fills',
     type: 'fill',
     source: 'properties',
     paint: {
       'fill-color': '#4CAF50',
-      'fill-opacity': 0.3
-    }
+      'fill-opacity': 0.3,
+    },
   });
 });
 ```
+````
 
 Interactions:
+
 - Search triggers smooth fly-to animation
 - Property hover shows preview card
 - Click property for full profile
@@ -85,11 +103,13 @@ Interactions:
 - Auto-detect user location on load
 
 Mobile Optimizations:
+
 - Full-height map (100vh)
 - Bottom sheet for search on mobile
 - Touch-friendly property cards
 - Simplified controls for small screens
-```
+
+````
 
 ### 1.2 Property Search Component
 
@@ -131,14 +151,14 @@ interface SearchMode {
 const SearchComponent: React.FC = () => {
   const [mode, setMode] = useState<SearchMode>('address');
   const [recentSearches, setRecentSearches] = useState<SearchItem[]>([]);
-  
+
   // Hybrid geocoding with fallback
   const geocodeAddress = async (query: string) => {
     try {
       // Try MapBox first
       const mapboxResult = await searchMapBox(query);
       if (mapboxResult.confidence > 0.8) return mapboxResult;
-      
+
       // Fallback to Google
       return await searchGoogle(query);
     } catch (error) {
@@ -147,9 +167,10 @@ const SearchComponent: React.FC = () => {
     }
   };
 };
-```
+````
 
 Rural Address Handling:
+
 - Support RR (Rural Route) formats
 - Handle FM (Farm to Market) roads
 - Parse County Road designations
@@ -157,12 +178,14 @@ Rural Address Handling:
 - What3Words integration option
 
 Responsive Design:
+
 - Full-width on mobile
 - Floating search bar on desktop
 - Bottom sheet mode for mobile
 - Voice input support
 - Large touch targets (48px min)
-```
+
+````
 
 ### 1.3 Property Profile Page
 
@@ -232,9 +255,10 @@ const ownerData = {
     documentVault: true
   }
 };
-```
+````
 
 Tab Structure:
+
 1. Overview - Key metrics and location
 2. Land Analysis - Soil, topography, water
 3. Agricultural History - Crops, yields
@@ -242,12 +266,14 @@ Tab Structure:
 5. Monetization - Revenue opportunities
 
 Mobile Optimizations:
+
 - Collapsible sections vs tabs
 - Swipeable image gallery
 - Offline data caching
 - Download for offline viewing
 - Share via native share API
-```
+
+````
 
 ### 1.4 Property Claiming Wizard
 
@@ -337,15 +363,17 @@ const MobileFileUpload: React.FC = () => {
     </Box>
   );
 };
-```
+````
 
 Mobile Considerations:
+
 - Camera integration for document capture
 - Auto-crop and enhance photos
 - Progress saved locally
 - Work offline, sync when connected
 - Large tap targets for rural/field use
-```
+
+````
 
 ### 1.5 Map Layer Controls
 
@@ -424,7 +452,7 @@ const availableLayers: MapLayer[] = [
 // Mobile-optimized layer controls
 const MobileLayerControls: React.FC = () => {
   const [open, setOpen] = useState(false);
-  
+
   return (
     <>
       <Fab
@@ -435,7 +463,7 @@ const MobileLayerControls: React.FC = () => {
       >
         <Layers />
       </Fab>
-      
+
       <SwipeableDrawer
         anchor="bottom"
         open={open}
@@ -454,15 +482,17 @@ const MobileLayerControls: React.FC = () => {
     </>
   );
 };
-```
+````
 
 Performance Optimizations:
+
 - Lazy load layer data on toggle
 - Cache loaded layers in IndexedDB
 - Progressive loading for large datasets
 - Simplified layers for mobile
 - Debounced opacity changes
-```
+
+````
 
 ---
 
@@ -559,14 +589,16 @@ const MobileComparison: React.FC<{ properties: Property[] }> = ({ properties }) 
     </SwipeableViews>
   );
 };
-```
+````
 
 Responsive Behavior:
+
 - Desktop: Full table with sticky headers
 - Tablet: Condensed table with horizontal scroll
 - Mobile: Swipeable card carousel
 - Print: Optimized layout for PDF export
-```
+
+````
 
 ### 2.2 Registration Value Proposition Modal
 
@@ -638,7 +670,7 @@ const RegistrationModal: React.FC = () => {
       }}
     >
       <DialogContent sx={{ p: 0 }}>
-        <Box sx={{ 
+        <Box sx={{
           position: 'relative',
           overflow: 'hidden'
         }}>
@@ -651,7 +683,7 @@ const RegistrationModal: React.FC = () => {
             filter: 'blur(8px)',
             transform: 'scale(1.1)'
           }} />
-          
+
           <Box sx={{
             position: 'absolute',
             top: 0,
@@ -718,14 +750,16 @@ const RegistrationModal: React.FC = () => {
     </Dialog>
   );
 };
-```
+````
 
 A/B Testing Variants:
+
 - Urgency: "3 other people viewing this property"
 - Social proof: "Farmers in [County] saved $15,000 on average"
 - Limited time: "Free premium access for 30 days"
 - Feature focus: Different benefit highlights
-```
+
+````
 
 ---
 
@@ -818,9 +852,9 @@ const NewUserDashboard: React.FC = () => {
               <Typography variant="h6" gutterBottom>
                 Getting Started
               </Typography>
-              <LinearProgress 
-                variant="determinate" 
-                value={completionScore} 
+              <LinearProgress
+                variant="determinate"
+                value={completionScore}
                 sx={{ mb: 2 }}
               />
               <List>
@@ -842,7 +876,7 @@ const NewUserDashboard: React.FC = () => {
                         task.icon
                       )}
                     </ListItemIcon>
-                    <ListItemText 
+                    <ListItemText
                       primary={task.label}
                       sx={{
                         textDecoration: task.completed ? 'line-through' : 'none'
@@ -882,14 +916,16 @@ const NewUserDashboard: React.FC = () => {
     </Container>
   );
 };
-```
+````
 
 Mobile Optimizations:
+
 - Stack layout on mobile
 - Bottom sheet for quick actions
 - Swipeable property cards
 - Simplified checklist view
-```
+
+````
 
 ---
 
@@ -1012,14 +1048,16 @@ const MobileNavigation: React.FC = () => {
     </>
   );
 };
-```
+````
 
 Desktop Navigation:
+
 - Traditional AppBar with BirdDog branding
 - Search bar integrated in navigation
 - User menu with dropdown
 - Breadcrumbs for deep navigation
-```
+
+````
 
 ### 4.2 Property Card Component
 
@@ -1095,7 +1133,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       }}
       onClick={() => onView?.(property.id)}
     >
-      <Box sx={{ 
+      <Box sx={{
         position: 'relative',
         width: variant === 'list' ? 200 : '100%',
         paddingTop: variant === 'grid' ? '56.25%' : 0, // 16:9 aspect ratio
@@ -1129,7 +1167,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             transition: 'opacity 0.3s'
           }}
         />
-        
+
         {/* Status chip overlay */}
         <Chip
           label={statusConfig[property.status].label}
@@ -1163,7 +1201,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         <Typography variant="h6" gutterBottom noWrap>
           {property.name || `${property.acres} Acre Property`}
         </Typography>
-        
+
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
           <LocationOn sx={{ fontSize: 16, color: 'text.secondary', mr: 0.5 }} />
           <Typography variant="body2" color="text.secondary" noWrap>
@@ -1204,13 +1242,15 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     </Card>
   );
 };
-```
+````
 
 Responsive Variants:
+
 - Grid: Full card with image and actions
 - List: Horizontal layout for dense displays
 - Compact: Minimal version for mobile lists
-```
+
+````
 
 ---
 
@@ -1249,7 +1289,7 @@ const OfflineIndicator: React.FC = () => {
         syncOfflineData();
       }
     };
-    
+
     const handleOffline = () => setIsOnline(false);
 
     window.addEventListener('online', handleOnline);
@@ -1280,8 +1320,8 @@ const OfflineIndicator: React.FC = () => {
         )
       }
     >
-      {isOnline 
-        ? 'Syncing offline changes...' 
+      {isOnline
+        ? 'Syncing offline changes...'
         : 'Offline mode - Some features limited'}
     </Alert>
   );
@@ -1294,7 +1334,7 @@ class OfflinePropertyService {
   async cacheProperty(property: Property): Promise<void> {
     const transaction = this.db.transaction(['properties'], 'readwrite');
     const store = transaction.objectStore('properties');
-    
+
     // Cache property data
     await store.put({
       ...property,
@@ -1304,7 +1344,7 @@ class OfflinePropertyService {
 
     // Cache map tiles for property area
     await this.cacheMapTiles(property.location.boundary);
-    
+
     // Cache satellite imagery
     await this.cacheImagery(property.imageUrl);
   }
@@ -1315,13 +1355,15 @@ class OfflinePropertyService {
     return store.getAll();
   }
 }
-```
+````
 
 UI Components:
+
 - Download indicator with progress
 - Offline badge on cached properties
 - Sync queue visualization
 - Storage management settings
+
 ```
 
 ---
@@ -1390,3 +1432,4 @@ UI Components:
 - API Response: < 200ms p95
 
 Remember to test extensively on mobile devices with poor connectivity to ensure the best experience for rural landowners discovering and claiming their properties on the Teddy platform.
+```
