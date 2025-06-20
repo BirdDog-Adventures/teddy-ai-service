@@ -1,0 +1,29 @@
+# Global code owners - these users will be automatically requested for review on all PRs
+* @nickkirkes @jasonfullen @gary1174
+
+# Frontend/Web application
+/apps/web/ @nickkirkes @jasonfullen @gary1174
+/packages/ui/ @nickkirkes @jasonfullen @gary1174
+
+# Backend services
+/apps/*-service/ @nickkirkes @jasonfullen @gary1174
+/apps/*-service-e2e/ @nickkirkes @jasonfullen @gary1174
+
+# Infrastructure and DevOps
+/infrastructure/ @nickkirkes @jasonfullen @gary1174
+/.github/ @nickkirkes @jasonfullen @gary1174
+/docker* @nickkirkes @jasonfullen @gary1174
+/kubernetes/ @nickkirkes @jasonfullen @gary1174
+
+# Documentation
+/docs/ @nickkirkes @jasonfullen @gary1174
+
+# Package configuration and dependencies
+package*.json @nickkirkes @jasonfullen @gary1174
+/packages/ @nickkirkes @jasonfullen @gary1174
+
+# Build and tooling configuration
+nx.json @nickkirkes @jasonfullen @gary1174
+tsconfig*.json @nickkirkes @jasonfullen @gary1174
+jest.config* @nickkirkes @jasonfullen @gary1174
+eslint.config* @nickkirkes @jasonfullen @gary1174
