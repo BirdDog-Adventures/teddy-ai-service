@@ -1,0 +1,123 @@
+name: Auto-update PR Description
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  update-pr-description:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v41
+        with:
+          files_separator: '\n'
+
+      - name: Update PR description with changed files
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+
+            const changedFiles = `${{ steps.changed-files.outputs.all_changed_files }}`;
+            const filesArray = changedFiles.split('\n').filter(file => file.trim() !== '');
+            
+            // Create a formatted list of changed files with categories
+            const categorizeFiles = (files) => {
+              const categories = {
+                'Frontend/UI': [],
+                'Backend Services': [],
+                'Types/Packages': [],
+                'Documentation': [],
+                'Configuration': [],
+                'Tests': [],
+                'Infrastructure': [],
+                'Other': []
+              };
+
+              files.forEach(file => {
+                if (file.includes('apps/web/') || file.includes('packages/ui/')) {
+                  categories['Frontend/UI'].push(file);
+                } else if (file.includes('-service/') && !file.includes('-e2e/')) {
+                  categories['Backend Services'].push(file);
+                } else if (file.includes('packages/types/') || file.includes('packages/')) {
+                  categories['Types/Packages'].push(file);
+                } else if (file.includes('docs/') || file.endsWith('.md')) {
+                  categories['Documentation'].push(file);
+                } else if (file.includes('e2e') || file.includes('test') || file.includes('spec')) {
+                  categories['Tests'].push(file);
+                } else if (file.includes('infrastructure/') || file.includes('.github/') || file.includes('docker') || file.includes('kubernetes/')) {
+                  categories['Infrastructure'].push(file);
+                } else if (file.includes('config') || file.endsWith('.json') || file.endsWith('.yml') || file.endsWith('.yaml') || file.endsWith('.toml')) {
+                  categories['Configuration'].push(file);
+                } else {
+                  categories['Other'].push(file);
+                }
+              });
+
+              return categories;
+            };
+
+            const categorizedFiles = categorizeFiles(filesArray);
+            
+            let filesSection = '## 📁 Files Changed\n\n';
+            filesSection += `**Total files changed:** ${filesArray.length}\n\n`;
+            
+            Object.entries(categorizedFiles).forEach(([category, files]) => {
+              if (files.length > 0) {
+                filesSection += `### ${category} (${files.length})\n`;
+                files.forEach(file => {
+                  filesSection += `- \`${file}\`\n`;
+                });
+                filesSection += '\n';
+              }
+            });
+
+            // Update the PR description by replacing the Files Changed section
+            let updatedBody = pr.body || '';
+            
+            // Find and replace the Files Changed section
+            const filesChangedRegex = /## 📁 Files Changed[\s\S]*?(?=## |$)/;
+            
+            if (filesChangedRegex.test(updatedBody)) {
+              updatedBody = updatedBody.replace(filesChangedRegex, filesSection);
+            } else {
+              // If the section doesn't exist, add it after the Type of Change section
+              const typeOfChangeRegex = /(## 🔄 Type of Change[\s\S]*?)(?=## |$)/;
+              if (typeOfChangeRegex.test(updatedBody)) {
+                updatedBody = updatedBody.replace(typeOfChangeRegex, `$1\n${filesSection}`);
+              } else {
+                // If no Type of Change section, add after Summary
+                const summaryRegex = /(## 📋 Summary[\s\S]*?)(?=## |$)/;
+                if (summaryRegex.test(updatedBody)) {
+                  updatedBody = updatedBody.replace(summaryRegex, `$1\n${filesSection}`);
+                } else {
+                  // Fallback: prepend to the body
+                  updatedBody = `${filesSection}\n${updatedBody}`;
+                }
+              }
+            }
+
+            // Update the PR
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              body: updatedBody
+            });
+
+            console.log(`Updated PR #${context.issue.number} with ${filesArray.length} changed files`);
